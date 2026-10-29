@@ -25,3 +25,4 @@ venv/
 # Temporary outputs
 outputs/
 checkpoints/
+data/pandora/
