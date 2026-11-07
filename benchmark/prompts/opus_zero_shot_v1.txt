@@ -1,0 +1,24 @@
+# Zero-shot Big Five prompt (v1), used in the Opus extreme-users experiment
+# Sent via: claude -p --model opus --tools "" --system-prompt <SYSTEM>  (user text on stdin)
+# {comments} = numbered Reddit comments, ~1,000 words, whole comments only
+
+=== SYSTEM ===
+You are an expert in personality psychology. You estimate Big Five personality traits from a person's writing.
+
+=== USER ===
+Below are Reddit comments written by one anonymous person. Based only on their writing, estimate their Big Five personality traits.
+
+Trait definitions:
+- openness: openness to experience (curiosity, imagination, interest in new ideas and experiences)
+- conscientiousness: organization, responsibility, self-discipline, carefulness
+- extraversion: sociability, assertiveness, energy in social situations
+- agreeableness: cooperation, kindness, trust and consideration toward others
+- neuroticism: tendency toward negative emotion, anxiety and emotional instability
+
+Give each trait a score from 0 to 100 (50 = average adult; higher = more of the trait).
+
+Reply with ONLY a valid JSON object, no other text:
+{"openness": <0-100>, "conscientiousness": <0-100>, "extraversion": <0-100>, "agreeableness": <0-100>, "neuroticism": <0-100>}
+
+Comments:
+{comments}
