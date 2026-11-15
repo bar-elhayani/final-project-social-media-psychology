@@ -107,10 +107,11 @@ if __name__ == '__main__':
     ap.add_argument('--timeout', type=int, default=240)
     ap.add_argument('--sleep', type=float, default=1.0)
     ap.add_argument('--report-only', action='store_true')
+    ap.add_argument('--no-report', action='store_true', help='skip the PANDORA-style metrics (use for non-0-100 labels)')
     a = ap.parse_args()
     if not a.report_only:
         run(a)
-    if os.path.exists(a.out):
+    if os.path.exists(a.out) and not a.no_report:
         try:
             report(a.out)
         except ImportError as e:
