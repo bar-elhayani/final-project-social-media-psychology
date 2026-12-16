@@ -1,0 +1,27 @@
+{
+  "matrix_id": "opus_group_gender_matrix_v1",
+  "description": "Planned sensitivity experiments around the main run (main_v1). Every entry changes ONE design parameter relative to main_v1 (groups of 10, 100 words per user, random sampling seed 42, complete comments, mixed presentation, group prompt, 41 personality subreddits excluded), except where 'changes' says otherwise. The full factorial grid is deliberately NOT planned.",
+  "baseline_run": "main_v1",
+  "model_note": "Model, version and generation settings are recorded by the runner wrapper at execution time. No model has been called for any entry.",
+  "experiments": [
+    {"id": "main_v1",   "priority": 1, "group": "word_count", "args": [], "changes": "nothing (main run, already prepared)", "paired_with": null},
+    {"id": "wc250",     "priority": 1, "group": "word_count", "args": ["--words-per-user", "250"],  "changes": "words per user 100 -> 250", "paired_with": "main_v1"},
+    {"id": "wc500",     "priority": 1, "group": "word_count", "args": ["--words-per-user", "500"],  "changes": "words per user 100 -> 500", "paired_with": "main_v1"},
+    {"id": "wc1000",    "priority": 1, "group": "word_count", "args": ["--words-per-user", "1000"], "changes": "words per user 100 -> 1000", "paired_with": "main_v1"},
+    {"id": "prompt_original_wc100", "priority": 2, "group": "prompt", "args": ["--prompt-variant", "original"], "changes": "original single-person PANDORA prompt applied to the same group text", "paired_with": "main_v1"},
+    {"id": "trunc_wc100", "priority": 3, "group": "truncation", "args": ["--text-handling", "truncate"], "changes": "strict 100-word budget, last comment cut (same underlying comments)", "paired_with": "main_v1"},
+    {"id": "trunc_wc1000", "priority": 3, "optional": true, "group": "truncation", "args": ["--words-per-user", "1000", "--text-handling", "truncate", "--allow-multi"], "changes": "as trunc_wc100 at 1000 words per user", "paired_with": "wc1000"},
+    {"id": "gs5_total1000",  "priority": 4, "group": "group_size", "args": ["--group-size", "5", "--total-words", "1000"],  "changes": "group size 10 -> 5 with ~1,000 words per group (200 words per user): controls TOTAL input length", "paired_with": "main_v1"},
+    {"id": "gs20_total1000", "priority": 4, "group": "group_size", "args": ["--group-size", "20", "--total-words", "1000"], "changes": "group size 10 -> 20 with ~1,000 words per group (50 words per user)", "paired_with": "main_v1"},
+    {"id": "gs5_wpu100",  "priority": 4, "optional": true, "group": "group_size", "args": ["--group-size", "5"],  "changes": "group size 10 -> 5, 100 words per user (~500 words per group): controls INFORMATION PER USER", "paired_with": "main_v1"},
+    {"id": "gs20_wpu100", "priority": 4, "optional": true, "group": "group_size", "args": ["--group-size", "20"], "changes": "group size 10 -> 20, 100 words per user (~2,000 words per group)", "paired_with": "main_v1"},
+    {"id": "separated_wc100", "priority": 5, "group": "presentation", "args": ["--presentation", "separated"], "changes": "same comments shown in anonymous 'Person k' sections", "paired_with": "main_v1"},
+    {"id": "chrono_wc100",    "priority": 5, "group": "sampling", "args": ["--sampling", "chronological"], "changes": "earliest comments instead of random comments", "paired_with": "main_v1"},
+    {"id": "sampleseed1_wc100", "priority": 5, "group": "sampling_seed", "args": ["--sampling-seed", "1"], "changes": "different random comments, same groups", "paired_with": "main_v1"},
+    {"id": "sampleseed2_wc100", "priority": 5, "group": "sampling_seed", "args": ["--sampling-seed", "2"], "changes": "different random comments, same groups", "paired_with": "main_v1"},
+    {"id": "sampleseed3_wc100", "priority": 5, "group": "sampling_seed", "args": ["--sampling-seed", "3"], "changes": "different random comments, same groups", "paired_with": "main_v1"},
+    {"id": "with_personality_subreddits_wc100", "priority": 6, "group": "personality_subreddits", "args": ["--include-personality-subreddits"], "changes": "comments from the 41 personality subreddits are allowed (same users, same groups)", "paired_with": "main_v1"}
+  ],
+  "model_repeat": {"id": "main_v1_rerun", "priority": 5, "optional": true, "description": "Same inputs as main_v1 sent again (runner wrapper --tag rerun) to measure model randomness separately from text sampling."},
+  "feasibility_only": ["label_source_truity_only", "extreme_groups"]
+}

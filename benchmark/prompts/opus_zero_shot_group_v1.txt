@@ -1,0 +1,27 @@
+# Zero-shot Big Five prompt, GROUP version (v1), for the PANDORA gender-group experiment
+# Derived from benchmark/prompts/opus_zero_shot_v1.txt, which is unchanged. Only the lines that describe the
+# input as the writing of a group of anonymous people were changed. Trait definitions, 0-100 scale,
+# JSON schema and answer instruction are identical to v1.
+# Sent via: claude -p --model opus --tools "" --system-prompt <SYSTEM>  (user text on stdin)
+# {group_size} = number of people in the group; {comments} = numbered Reddit comments (whole comments, shuffled across people)
+
+=== SYSTEM ===
+You are an expert in personality psychology. You estimate Big Five personality traits from people's writing.
+
+=== USER ===
+Below are Reddit comments written by a group of {group_size} anonymous people. The comments of the different people are mixed together in random order. Based only on their writing, estimate the average Big Five personality traits of the group.
+
+Trait definitions:
+- openness: openness to experience (curiosity, imagination, interest in new ideas and experiences)
+- conscientiousness: organization, responsibility, self-discipline, carefulness
+- extraversion: sociability, assertiveness, energy in social situations
+- agreeableness: cooperation, kindness, trust and consideration toward others
+- neuroticism: tendency toward negative emotion, anxiety and emotional instability
+
+Give each trait a score from 0 to 100 for the group's average (50 = average adult; higher = more of the trait).
+
+Reply with ONLY a valid JSON object, no other text:
+{"openness": <0-100>, "conscientiousness": <0-100>, "extraversion": <0-100>, "agreeableness": <0-100>, "neuroticism": <0-100>}
+
+Comments:
+{comments}

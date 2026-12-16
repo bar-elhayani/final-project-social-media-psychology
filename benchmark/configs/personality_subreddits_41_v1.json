@@ -1,0 +1,19 @@
+{
+  "name": "personality_subreddits_41_v1",
+  "expected_count": 41,
+  "matching": "case-insensitive exact match of the subreddit name",
+  "purpose": "Personality-focused communities removed from the primary benchmark to limit explicit personality leakage (docs/week1_benchmark_definition.md, section 4).",
+  "provenance": {
+    "note": "The Week 1 document names only six examples (mbti, INTP, ENTP, INFJ, INTJ, INFP) and says 'communities that deal directly with personality'. The full list of 41 names was not stored in the repository. It was produced in the read-only audit of the 1,568 PANDORA users with complete Big Five scores: every subreddit that occurs among their usable English comments was matched with the regex below and exactly 41 distinct names matched. This file freezes that list.",
+    "derivation_regex": "(?i)mbti|^(entj|entp|enfj|enfp|estj|estp|esfj|esfp|intj|intp|infj|infp|istj|istp|isfj|isfp)s?$|enneagram|socionic|personality|typolog|^sensor$|^IntuitiveDominant$|cogfunc|^Jung$",
+    "derivation_population": "subreddits of usable English comments of the 1,568 users with all five Big Five scores in author_profiles.csv"
+  },
+  "subreddits": [
+    "ENFP", "ESFJ", "ESFP", "ESTJ", "Enneagram", "EnneagramDating", "INTP", "ISTJ",
+    "IntuitiveDominant", "Jung", "JungianTypology", "MBTIDating", "MBTIPlus", "MbtiTypeMe",
+    "NoNonsenseMBTI", "ObjectivePersonality", "Personality", "PersonalityAMA", "RedditPersonality",
+    "Socionics", "enfj", "entj", "entp", "estp", "infj", "infp", "intj", "isfj", "isfp", "istp",
+    "mbti", "mbtiarticles", "mbtibase", "mbtimemes", "mbtirelationships", "my_mbti_type",
+    "personality_tests", "realmbti", "sensor", "shittyMBTI", "shittyShittyMBTI"
+  ]
+}

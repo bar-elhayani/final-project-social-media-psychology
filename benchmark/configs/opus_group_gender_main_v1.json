@@ -1,0 +1,65 @@
+{
+  "experiment_id": "opus_group_gender_v1",
+  "description": "Group-level zero-shot Opus experiment on PANDORA: 200 m + 200 f users, 20 non-overlapping groups of 10 per gender, ~100 words per user (~1,000 words per group).",
+  "seed": 42,
+  "seeds": {"selection": null, "grouping": null, "sampling": null},
+  "seeds_note": "null means: use 'seed'. Change one of them to vary only that stage (selection = which users, grouping = who is grouped with whom, sampling = which comments).",
+  "paths": {
+    "profiles": "data/pandora/author_profiles.csv",
+    "comments": "data/pandora/all_comments_since_2015.csv",
+    "work_dir": "data/pandora/group_experiment"
+  },
+  "eligibility": {
+    "main_genders": ["m", "f"],
+    "cache_extra_genders": ["t"],
+    "gender_t_note": "Category 't' has no documented meaning in PANDORA and only 14 eligible users. It is cached only to re-verify the audit count and is never selected.",
+    "require_all_big_five": true,
+    "exclude_label_types": ["description"],
+    "min_usable_words": 1000
+  },
+  "text_cleaning": {
+    "language": "en",
+    "drop_deleted_removed": true,
+    "drop_empty": true,
+    "min_words_per_comment": 5,
+    "dedup_within_user": true,
+    "dedup_keep": "earliest",
+    "exclude_personality_subreddits": true,
+    "personality_subreddits_file": "benchmark/configs/personality_subreddits_41_v1.json",
+    "apply_original_leak_regex": true,
+    "leak_regex_source": "scripts/opus_extremes_experiment/build_zero_shot_prompts.py (LEAK, read from the file, not copied)",
+    "drop_comments_mentioning_group_usernames": true,
+    "collapse_whitespace": true
+  },
+  "selection": {
+    "users_per_gender": 200,
+    "balance_on": ["test_name", "type"],
+    "uses_big_five_scores": false
+  },
+  "grouping": {
+    "group_size": 10,
+    "method": "nested_random_blocks"
+  },
+  "sampling": {
+    "words_per_user": 100,
+    "method": "random",
+    "text_handling": "complete",
+    "overshoot_tolerance": 0.10,
+    "relaxed_cap_factor": 2.0,
+    "nesting_chain": [100, 200, 250, 500, 1000],
+    "interleave": "shuffle"
+  },
+  "prompt": {
+    "variant": "group",
+    "presentation": "mixed",
+    "templates": {
+      "group": "benchmark/prompts/opus_zero_shot_group_v1.txt",
+      "group_separated": "benchmark/prompts/opus_zero_shot_group_separated_v1.txt",
+      "original": "benchmark/prompts/opus_zero_shot_v1.txt"
+    }
+  },
+  "audit_reference": {
+    "source": "read-only feasibility audit of 2026-12-06 (previously recorded counts, compared with the newly verified ones in every run)",
+    "eligible_users": {"m": 313, "f": 201, "t": 14}
+  }
+}
