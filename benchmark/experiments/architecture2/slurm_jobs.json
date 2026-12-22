@@ -1,0 +1,16 @@
+[
+  {"variant": "F0", "seed": 42, "job": "25791715"}, {"variant": "F1", "seed": 42, "job": "25791716"},
+  {"variant": "F2", "seed": 42, "job": "25791717"}, {"variant": "F0", "seed": 43, "job": "25791913"},
+  {"variant": "F1", "seed": 43, "job": "25791914"}, {"variant": "F2", "seed": 43, "job": "25791915"},
+  {"variant": "F0", "seed": 44, "job": "25791916"},
+  {"variant": "F1", "seed": 44, "job": "25791917", "resumed_as": "25792543",
+   "note": "An unspecified CUDA launch failure occurred during epoch 4. The run resumed from the end-of-epoch-3 checkpoint on a different RTX 4090 node. The final history holds epochs 1 to 8 once each."},
+  {"variant": "F2", "seed": 44, "job": "25791918"},
+  {"stage": "feasibility", "job": "25791281", "outcome": "failed", "note": "Transformers tried to load an uncached Hugging Face Hub kernel in offline mode."},
+  {"stage": "feasibility", "job": "25791508", "outcome": "succeeded after USE_HUB_KERNELS=NO", "tests": "292 discovered, 284 passed, 8 MPS tests skipped"},
+  {"stage": "final test evaluation", "job": "25793660", "model": "F1 seed 42, best epoch 3"},
+  {"stage": "provenance check", "job": "25794643", "date": "2026-12-22", "node": "ise-cpu128-11", "partition_type": "CPU",
+   "state": "COMPLETED", "exit_code": "0:0", "output": "MATCH: all 62 files",
+   "compared_against_commit": "0aec967ab02270bc8b12bc20437d5eeba2b51541",
+   "note": "SHA-256 of the 62 listed files in the cluster code copy equals the committed files at the time of this check. This does not show that the training runtime recorded the commit."}
+]

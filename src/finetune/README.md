@@ -65,10 +65,24 @@ same command again resumes. It never reads the test split.
 See [cluster/arch2/README.md](../../cluster/arch2/README.md): environment, transfer, the synthetic GPU
 feasibility job (users of 3, 4, 6 and 8 chunks) and one job per variant. Nothing is submitted automatically.
 
-## Validation so far (synthetic data only; no performance results)
-- F2 acceptance on the Mac: 274 tests, 269 passed, 5 CUDA skips. The synthetic F0, F1 and F2 runs passed, all
-  LoRA adapters were updated and frozen parameters were unchanged.
-- Independent review of the experiment tools: 290 tests, 277 passed, 13 hardware skips.
-- After the word-range rule (cloud CPU, stand-in model files): 292 tests, 278 passed, 13 skips and 1 expected
-  failure, the check that pins the real weights.
-- Not done: any CUDA run, the Slurm jobs, training on PANDORA.
+## Results
+The nine validation runs, the model selection (F1 seed 42, best epoch 3), the single test evaluation and the
+statistical analysis are in [docs/architecture2_results.md](../../docs/architecture2_results.md). Aggregate
+machine-readable files are in [benchmark/experiments/architecture2/](../../benchmark/experiments/architecture2/).
+
+Independent verification with the real pinned artifacts: 329 tests discovered, 316 passed, 13 hardware skips,
+0 failures.
+
+## Reproducing the analyses
+Both analyses read private files that are not in git (run summaries, test predictions, the approved manifest).
+
+    python -m src.finetune.validation_comparison --runs-dir PRIVATE/results/validation --manifest-hash H \
+        --output-dir benchmark/experiments/architecture2 --source-commit 0aec967ab02270bc8b12bc20437d5eeba2b51541 \
+        --jobs-file benchmark/experiments/architecture2/slurm_jobs.json
+    python -m src.finetune.heldout_analysis --manifest-dir PRIVATE/manifest/approved --manifest-hash H \
+        --predictions PRIVATE/results/test/test_predictions.jsonl --test-summary PRIVATE/results/test/test_summary.json \
+        --output benchmark/experiments/architecture2/statistical_results.json
+
+The first checks that all nine runs are complete and consistent and fails otherwise. The second recomputes the
+test metrics and stops if they differ from the recorded ones by more than 1e-6. Their tests are
+`tests/finetune/test_validation_comparison.py` and `tests/finetune/test_heldout_analysis.py` (synthetic data).

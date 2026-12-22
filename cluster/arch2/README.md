@@ -24,7 +24,10 @@ The pseudonym salt and the raw CSV files stay on the Mac.
     rsync -av --chmod=D700,F600 ~/traitscope-private/manifest/approved USER@HOST:traitscope/manifest/
     # macOS rsync without --chmod: copy with -av, then: ssh USER@HOST 'chmod -R go-rwx ~/traitscope'
 
-## 2. Environment (once, on the login node)
+## 2. Environment (once)
+
+Run the installation in a Slurm CPU job, not on the login node: the package downloads and the PyTorch
+installation are heavy. Put the commands below in a small batch script and submit it with `sbatch`.
 
     module load anaconda
     conda create -y -n traitscope python=3.13
@@ -33,6 +36,10 @@ The pseudonym salt and the raw CSV files stay on the Mac.
     pip install -r ~/traitscope/repo/requirements-arch2.txt
     cp ~/traitscope/repo/cluster/arch2/arch2.env.example ~/traitscope/arch2.env
     chmod 600 ~/traitscope/arch2.env      # then set ARCH2_MANIFEST_HASH
+
+The job scripts set `USE_HUB_KERNELS=NO` (in `common.sh`). Without it the first feasibility job (25791281)
+failed offline, because Transformers 5.27.1 tried to load a kernel from the Hugging Face Hub that was not cached.
+Set it yourself if you run the code outside these scripts.
 
 ## 3. Feasibility job (synthetic data, about an hour at most)
 
@@ -61,6 +68,10 @@ resume is refused when they differ.
     sbatch --gpus=GPUTYPE:1 --output=$HOME/traitscope/logs/%x-%j.out \
       cluster/arch2/evaluate_test.sbatch $HOME/traitscope/runs/<run-dir>
     python -m src.finetune.cli compare $HOME/traitscope/runs/*_seed42_*
+
+Results of the real experiment (nine validation runs and the single test evaluation) are summarized in
+`docs/architecture2_results.md`; the job numbers are in `benchmark/experiments/architecture2/slurm_jobs.json`.
+The feasibility job that passed was 25791508 (292 tests, 284 passed, 8 MPS skips, RTX 4090).
 
 Copy back only `summary.json`, `test_summary.json` and logs. `best.pt`, `last.pt` and
 `test_predictions.jsonl` are participant-derived: keep them outside git.

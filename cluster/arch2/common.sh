@@ -7,5 +7,7 @@ module load anaconda
 source activate "$ARCH2_CONDA_ENV"
 set -u
 export HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1
+# Transformers 5 otherwise tries to fetch an uncached kernel from the Hugging Face Hub, which fails offline.
+export USE_HUB_KERNELS=NO
 cd "$ARCH2_REPO"
 umask 077
