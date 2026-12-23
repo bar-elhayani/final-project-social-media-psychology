@@ -1,0 +1,17 @@
+model_id: Qwen/Qwen3-4B
+# Intentionally unset: team must verify and supply immutable commit hashes.
+model_revision: null
+tokenizer_revision: null
+layers: [1, 9, 18, 27, 35, 36]
+hidden_size: 2560
+num_hidden_layers: 36
+chunk_tokens: 512
+batch_size: 4
+delimiter: "\n\n"
+precision: nf4
+compute_dtype: float16
+double_quant: true
+attention: sdpa
+seed: 42
+repeat_rtol: 0.005
+repeat_atol: 0.005

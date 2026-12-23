@@ -1,0 +1,18 @@
+{
+  "schema_verified": false,
+  "verification_reference": "",
+  "label_scale": "0-100",
+  "neuroticism_direction": "higher_is_neuroticism",
+  "profiles": {
+    "author": "REPLACE_WITH_VERIFIED_AUTHOR_COLUMN",
+    "instrument_family": "REPLACE_WITH_VERIFIED_INSTRUMENT_COLUMN",
+    "label_type": "REPLACE_WITH_VERIFIED_LABEL_TYPE_COLUMN",
+    "O": "REPLACE_O", "C": "REPLACE_C", "E": "REPLACE_E", "A": "REPLACE_A", "N": "REPLACE_N"
+  },
+  "comments": {
+    "author": "REPLACE_AUTHOR", "text": "REPLACE_TEXT",
+    "subreddit": "REPLACE_SUBREDDIT", "lang": "REPLACE_LANGUAGE",
+    "chronology": "REPLACE_FIXED_WIDTH_SORTABLE_CHRONOLOGY",
+    "comment_id": "REPLACE_COMMENT_ID"
+  }
+}
