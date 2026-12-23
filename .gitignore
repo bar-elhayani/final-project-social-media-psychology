@@ -25,3 +25,28 @@ venv/
 # Temporary outputs
 outputs/
 checkpoints/
+
+# Architecture 3 PREPARE safeguards
+.pytest_cache/
+*.py[cod]
+data/
+private/
+artifacts/
+features/
+predictions/
+*.npz
+*.npy
+*.safetensors
+*.jsonl
+*.zip
+*.xlsx
+*.sqlite
+*.db
+*.key
+.env
+approval.json
+team-test-approval.json
+.swtest-*/
+.tmp*/
+test-rename-*
+readiness.json
