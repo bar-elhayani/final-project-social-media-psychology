@@ -22,8 +22,8 @@ supervisor's existing architecture. That comparison has not been run yet.
 
 | Architecture | Macro Pearson | Macro Spearman | MAE | RMSE |
 | --- | ---: | ---: | ---: | ---: |
-| A1 — Prompting, C1 (preliminary, n=86) | 0.165 | — | 27.52 | — |
-| A1 — Prompting, C2 (preliminary, n=46) | 0.196 | — | 28.44 | — |
+| A1 — Prompting, C1 (preliminary, n=161) | 0.135 | — | 27.32 | — |
+| A1 — Prompting, C2 (preliminary, n=100) | 0.163 | — | 28.19 | — |
 | A2 — Fine-tuning (F1) | 0.158 | 0.161 | 25.84 | 30.21 |
 | A3 — Linear probing | 0.208 | 0.209 | 26.09 | 30.20 |
 | Train-mean baseline | — | — | 26.36 | 30.10 |
