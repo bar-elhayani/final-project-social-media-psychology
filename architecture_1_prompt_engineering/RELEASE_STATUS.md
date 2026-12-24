@@ -1,11 +1,14 @@
-# A1 — integration status
+# A1 status (24 December 2026)
 
-Snapshot: 24 December 2026; initial integration candidate, not a final experiment report.
+**In progress. No final prediction results yet.**
 
-- Original implementation: Yahli's `6082e68211fd9c2264be98dcc8fca72a21b5c827`.
-- Latest remote Yahli branch: `16bded05da19c59aa82a30db9176d7aee6795263`, preserved independently under `yahli_upstream/`; see [version provenance](UPSTREAM_VARIANTS.md).
-- The BGU deployment integrates the approved two-file manifest and includes subsequent quality and compatibility fixes. See [integration provenance](INTEGRATION_SOURCE.txt).
-- The latest reported local/cluster software check passed 17 tests. The real Train smoke rerun `25856178` was RUNNING at the most recent reported status.
-- The 30-user Train pilot, validation-based selection, configuration freeze and final held-out run are not confirmed in this snapshot. Update this document and publish reviewed aggregate results only when verified.
+- Implementation and adaptation to the shared benchmark are complete.
+- Train smoke job `25856178` failed the coverage and quote gates. Cause: stage P output was truncated at 600 tokens
+  in C3/C4; stage E quotes were often longer than fifteen words.
+- Fix: P limit raised to 1400, clearer quote instructions in `prompts/E.txt`, and a P repair message listing the
+  required evidence IDs. Gate thresholds are unchanged. 20 tests pass.
+- A new smoke run (job `25856820`) and a [preliminary C1/C2 run](preliminary/README.md) are running.
+- The 30-user pilot, validation selection, configuration freeze and final held-out run are not done.
 
-The source files, test files, prompt configurations and BGU scripts are included. The earlier [status report](reports/status_he.md) and embedded Colab notebook describe the earlier development phase; they are not the current BGU experiment status. The notebook must not be used as a substitute for the integrated source.
+Sources: Yahli's `6082e68` with BGU deployment changes ([provenance](INTEGRATION_SOURCE.txt)); Yahli's later
+snapshot `16bded0` is kept under `yahli_upstream/` ([version notes](UPSTREAM_VARIANTS.md)).

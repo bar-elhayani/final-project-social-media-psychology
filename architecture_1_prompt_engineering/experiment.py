@@ -22,6 +22,9 @@ class Session:
                 messages[0]['content']+='\n'+prompt('repair')
                 if stage=='E':
                     messages[0]['content']+='\nEvidence repair: use ONE exact short span per quote. Copy that input span verbatim or a shorter contiguous portion. Do not combine neighboring spans. Keep observations and JSON compact.'
+                if stage=='P':
+                    by_trait={t:[i for i,r in data['evidence'].items() if r['trait']==t] for t in T}
+                    messages[0]['content']+='\nProfile repair: use every listed ID exactly once, under exactly this trait: '+json.dumps(by_trait)+'. Write one entry per ID; do not skip or merge IDs. Use no digits in observations.'
                 if stage=='Q':
                     ids=[i for i,_ in data['items']]
                     messages[0]['content']+='\nQuestionnaire repair '+str(attempt)+': Return exactly '+str(len(ids))+' rows; the required IDs are '+json.dumps(ids)+'. For each ID use [ID, integer from 1 to 5, "supported" or "none"]. The basis "none" requires answer 3; non-neutral answers require evidence. No additional fields or text. Verify all IDs exactly once and use the specified positional JSON arrays.'

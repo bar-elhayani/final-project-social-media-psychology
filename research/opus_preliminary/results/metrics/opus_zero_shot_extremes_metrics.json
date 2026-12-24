@@ -208,9 +208,9 @@
     "avg_tokens_in": 2939.0346534653463,
     "avg_tokens_out": 51.87623762376238,
     "outputs_longer_than_bare_json": [
-      "loccocpoc",
-      "irlhomosapien",
-      "milkofregret"
+      "participant_2",
+      "participant_3",
+      "participant_4"
     ]
   }
 }

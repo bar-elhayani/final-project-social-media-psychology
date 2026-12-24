@@ -10,7 +10,20 @@ We investigate how five continuous Big Five personality traits (O, C, E, A, N) c
 | --- | --- | --- | --- |
 | A1 — Prompt Engineering & Evidence-Grounded Prediction | Yahli | Frozen Qwen3-4B, direct prediction, IPIP questionnaire and evidence-grounded profiles | [Code and runbook](architecture_1_prompt_engineering/README.md) · [Methods](architecture_1_prompt_engineering/reports/methods.md) · [Parallel source versions](architecture_1_prompt_engineering/UPSTREAM_VARIANTS.md) · [Status](architecture_1_prompt_engineering/RELEASE_STATUS.md) |
 | A2 — Deep Fine-Tuning (Hierarchical Transformer) | Bar | Supervised hierarchical RoBERTa; frozen, partial fine-tuning and LoRA variants | [Code and runbook](architecture_2_deep_fine_tuning/README.md) · [Results](architecture_2_deep_fine_tuning/docs/architecture2_results.md) |
-| A3 — Linear Probing | Menashko | Frozen Qwen3-4B representations across layers, Ridge regression and scientific controls | [Code and runbook](architecture_3_linear_probing/README.md) · [Status](architecture_3_linear_probing/RELEASE_STATUS.md) |
+| A3 — Linear Probing | Menashko | Frozen Qwen3-4B representations across layers, Ridge regression and scientific controls | [Code and runbook](architecture_3_linear_probing/README.md) · [Results](architecture_3_linear_probing/docs/architecture3_final_results.md) · [Status](architecture_3_linear_probing/RELEASE_STATUS.md) |
+
+## Results so far (held-out test, 171 users)
+
+| Architecture | Macro Pearson | Macro Spearman | MAE | RMSE |
+| --- | ---: | ---: | ---: | ---: |
+| A1 — Prompting | in progress | in progress | in progress | in progress |
+| A2 — Fine-tuning (F1) | 0.158 | 0.161 | 25.84 | 30.21 |
+| A3 — Linear probing | 0.208 | 0.209 | 26.09 | 30.20 |
+| Train-mean baseline | — | — | 26.36 | 30.10 |
+
+Associations are modest. A2 and A3 have not been compared with a paired test, so no winner is declared.
+
+[Marathon presentation](docs/presentation/TraitScope_marathon.pptx)
 
 ## Shared benchmark
 

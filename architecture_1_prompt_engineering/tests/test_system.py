@@ -43,7 +43,7 @@ class Fake:
             x=dict(evidence=[R])
             if 'not_observable' in s:
                 x.update(contradictions=[],not_observable=list('OEAN'))
-        elif limit==600:
+        elif limit==CFG['limits']['P']:
             x={t:[] for t in T}
             x['C']=[dict(ref='e1',observation='plans work weekly')]
             if 'not_observable' in s:
