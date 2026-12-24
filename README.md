@@ -8,7 +8,7 @@ We investigate how five continuous Big Five personality traits (O, C, E, A, N) c
 
 | Architecture | Owner | Approach | Entry point / results |
 | --- | --- | --- | --- |
-| A1 — Prompt Engineering & Evidence-Grounded Prediction | Yahli | Frozen Qwen3-4B, direct prediction, IPIP questionnaire and evidence-grounded profiles | [Code and runbook](architecture_1_prompt_engineering/README.md) · [Methods](architecture_1_prompt_engineering/reports/methods.md) · [Status](architecture_1_prompt_engineering/RELEASE_STATUS.md) |
+| A1 — Prompt Engineering & Evidence-Grounded Prediction | Yahli | Frozen Qwen3-4B, direct prediction, IPIP questionnaire and evidence-grounded profiles | [Code and runbook](architecture_1_prompt_engineering/README.md) · [Methods](architecture_1_prompt_engineering/reports/methods.md) · [Parallel source versions](architecture_1_prompt_engineering/UPSTREAM_VARIANTS.md) · [Status](architecture_1_prompt_engineering/RELEASE_STATUS.md) |
 | A2 — Deep Fine-Tuning (Hierarchical Transformer) | Bar | Supervised hierarchical RoBERTa; frozen, partial fine-tuning and LoRA variants | [Code and runbook](architecture_2_deep_fine_tuning/README.md) · [Results](architecture_2_deep_fine_tuning/docs/architecture2_results.md) |
 | A3 — Linear Probing | Menashko | Frozen Qwen3-4B representations across layers, Ridge regression and scientific controls | [Code and runbook](architecture_3_linear_probing/README.md) · [Status](architecture_3_linear_probing/RELEASE_STATUS.md) |
 

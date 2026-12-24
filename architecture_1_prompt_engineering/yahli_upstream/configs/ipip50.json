@@ -1,0 +1,307 @@
+{
+  "source": "https://ipip.ori.org/newBigFive5broadKey.htm",
+  "version": 1,
+  "html_sha256": "7f5300feb188e01fa71168514c78231a4245cc489c7d5f455eab8b5f426a7473",
+  "items": [
+    {
+      "id": 1,
+      "trait": "E",
+      "reverse": false,
+      "text": "Am the life of the party."
+    },
+    {
+      "id": 2,
+      "trait": "E",
+      "reverse": false,
+      "text": "Feel comfortable around people."
+    },
+    {
+      "id": 3,
+      "trait": "E",
+      "reverse": false,
+      "text": "Start conversations."
+    },
+    {
+      "id": 4,
+      "trait": "E",
+      "reverse": false,
+      "text": "Talk to a lot of different people at parties."
+    },
+    {
+      "id": 5,
+      "trait": "E",
+      "reverse": false,
+      "text": "Don't mind being the center of attention."
+    },
+    {
+      "id": 6,
+      "trait": "E",
+      "reverse": true,
+      "text": "Don't talk a lot."
+    },
+    {
+      "id": 7,
+      "trait": "E",
+      "reverse": true,
+      "text": "Keep in the background."
+    },
+    {
+      "id": 8,
+      "trait": "E",
+      "reverse": true,
+      "text": "Have little to say."
+    },
+    {
+      "id": 9,
+      "trait": "E",
+      "reverse": true,
+      "text": "Don't like to draw attention to myself."
+    },
+    {
+      "id": 10,
+      "trait": "E",
+      "reverse": true,
+      "text": "Am quiet around strangers."
+    },
+    {
+      "id": 11,
+      "trait": "A",
+      "reverse": false,
+      "text": "Am interested in people."
+    },
+    {
+      "id": 12,
+      "trait": "A",
+      "reverse": false,
+      "text": "Sympathize with others' feelings."
+    },
+    {
+      "id": 13,
+      "trait": "A",
+      "reverse": false,
+      "text": "Have a soft heart."
+    },
+    {
+      "id": 14,
+      "trait": "A",
+      "reverse": false,
+      "text": "Take time out for others."
+    },
+    {
+      "id": 15,
+      "trait": "A",
+      "reverse": false,
+      "text": "Feel others' emotions."
+    },
+    {
+      "id": 16,
+      "trait": "A",
+      "reverse": false,
+      "text": "Make people feel at ease."
+    },
+    {
+      "id": 17,
+      "trait": "A",
+      "reverse": true,
+      "text": "Am not really interested in others."
+    },
+    {
+      "id": 18,
+      "trait": "A",
+      "reverse": true,
+      "text": "Insult people."
+    },
+    {
+      "id": 19,
+      "trait": "A",
+      "reverse": true,
+      "text": "Am not interested in other people's problems."
+    },
+    {
+      "id": 20,
+      "trait": "A",
+      "reverse": true,
+      "text": "Feel little concern for others."
+    },
+    {
+      "id": 21,
+      "trait": "C",
+      "reverse": false,
+      "text": "Am always prepared."
+    },
+    {
+      "id": 22,
+      "trait": "C",
+      "reverse": false,
+      "text": "Pay attention to details."
+    },
+    {
+      "id": 23,
+      "trait": "C",
+      "reverse": false,
+      "text": "Get chores done right away."
+    },
+    {
+      "id": 24,
+      "trait": "C",
+      "reverse": false,
+      "text": "Like order."
+    },
+    {
+      "id": 25,
+      "trait": "C",
+      "reverse": false,
+      "text": "Follow a schedule."
+    },
+    {
+      "id": 26,
+      "trait": "C",
+      "reverse": false,
+      "text": "Am exacting in my work."
+    },
+    {
+      "id": 27,
+      "trait": "C",
+      "reverse": true,
+      "text": "Leave my belongings around."
+    },
+    {
+      "id": 28,
+      "trait": "C",
+      "reverse": true,
+      "text": "Make a mess of things."
+    },
+    {
+      "id": 29,
+      "trait": "C",
+      "reverse": true,
+      "text": "Often forget to put things back in their proper place."
+    },
+    {
+      "id": 30,
+      "trait": "C",
+      "reverse": true,
+      "text": "Shirk my duties."
+    },
+    {
+      "id": 31,
+      "trait": "ES",
+      "reverse": false,
+      "text": "Am relaxed most of the time."
+    },
+    {
+      "id": 32,
+      "trait": "ES",
+      "reverse": false,
+      "text": "Seldom feel blue."
+    },
+    {
+      "id": 33,
+      "trait": "ES",
+      "reverse": true,
+      "text": "Get stressed out easily."
+    },
+    {
+      "id": 34,
+      "trait": "ES",
+      "reverse": true,
+      "text": "Worry about things."
+    },
+    {
+      "id": 35,
+      "trait": "ES",
+      "reverse": true,
+      "text": "Am easily disturbed."
+    },
+    {
+      "id": 36,
+      "trait": "ES",
+      "reverse": true,
+      "text": "Get upset easily."
+    },
+    {
+      "id": 37,
+      "trait": "ES",
+      "reverse": true,
+      "text": "Change my mood a lot."
+    },
+    {
+      "id": 38,
+      "trait": "ES",
+      "reverse": true,
+      "text": "Have frequent mood swings."
+    },
+    {
+      "id": 39,
+      "trait": "ES",
+      "reverse": true,
+      "text": "Get irritated easily."
+    },
+    {
+      "id": 40,
+      "trait": "ES",
+      "reverse": true,
+      "text": "Often feel blue."
+    },
+    {
+      "id": 41,
+      "trait": "O",
+      "reverse": false,
+      "text": "Have a rich vocabulary."
+    },
+    {
+      "id": 42,
+      "trait": "O",
+      "reverse": false,
+      "text": "Have a vivid imagination."
+    },
+    {
+      "id": 43,
+      "trait": "O",
+      "reverse": false,
+      "text": "Have excellent ideas."
+    },
+    {
+      "id": 44,
+      "trait": "O",
+      "reverse": false,
+      "text": "Am quick to understand things."
+    },
+    {
+      "id": 45,
+      "trait": "O",
+      "reverse": false,
+      "text": "Use difficult words."
+    },
+    {
+      "id": 46,
+      "trait": "O",
+      "reverse": false,
+      "text": "Spend time reflecting on things."
+    },
+    {
+      "id": 47,
+      "trait": "O",
+      "reverse": false,
+      "text": "Am full of ideas."
+    },
+    {
+      "id": 48,
+      "trait": "O",
+      "reverse": true,
+      "text": "Have difficulty understanding abstract ideas."
+    },
+    {
+      "id": 49,
+      "trait": "O",
+      "reverse": true,
+      "text": "Am not interested in abstract ideas."
+    },
+    {
+      "id": 50,
+      "trait": "O",
+      "reverse": true,
+      "text": "Do not have a good imagination."
+    }
+  ]
+}

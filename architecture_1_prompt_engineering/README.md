@@ -1,5 +1,7 @@
 # TraitScope · Architecture 1
 
+> **Two parallel A1 source versions are preserved.** This directory is the BGU deployment used by Bar for the current smoke job. Yahli’s newer independent branch snapshot is in [yahli_upstream/](yahli_upstream/README.md). See [version selection and provenance](UPSTREAM_VARIANTS.md). Do not combine those sources or share their output roots.
+
 > **Integrated source:** run from this directory with the pinned environment. See [current release status](RELEASE_STATUS.md) and [the local BGU changes](INTEGRATION_SOURCE.txt). The original provisional instructions below are retained for historical context; use the approved two-file manifest and current BGU scripts, not the old Colab payload.
 
 > **BGU staging copy:** the input adapter has been updated to use the team's approved two-file manifest with the exact shared contract from Bar's commit. Set `A1_MANIFEST` to the existing approved manifest directory, `A1_DIGEST` to the team-approved header hash, and `A1_PRIVATE` to a separate restricted output directory. The provisional five-file input description below is historical and does not apply to this staging copy. Do not use the original ZIP/Colab payload for this integration. The model, prompts, conditions, and evaluation code are unchanged.

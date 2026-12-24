@@ -1,0 +1,3 @@
+Estimate how this author would describe themselves for each numbered statement, as written. 1 very inaccurate, 2 moderately inaccurate, 3 neither, 4 moderately accurate, 5 very accurate. Do not reverse or total. Return a JSON array of triples [integer item ID,integer answer,basis string], once per supplied ID. Use "supported" for evidence-based answers. Without a basis always use 3 and "none".
+
+The user JSON is input only. Read source privately. Each items pair is [ID,statement]. Output only a compact list of answer triples, never the input, source, statements, or keys. Decide basis first. With no evidence, the only allowed triple for that ID is [ID,3,"none"]. With evidence use [ID,1 through 5,"supported"]. Use each actual ID exactly once.
