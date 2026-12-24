@@ -1,92 +1,84 @@
-# TraitScope · Architecture 1
+# TraitScope A1 • BGU cluster runbook
 
-Frozen Qwen3-4B, individual continuous Big Five scores. The package is isolated from the team's repository. **Pre-integration build**. No official data or results are included. The current boundary follows the planning document only. Reconcile it with the two files on bar before private execution. Do not create a parallel benchmark.
+Run from this directory on Linux. Use scripts/bar.sbatch for every phase. This version targets the existing Python 3.11 Qwen3-4B environment (torch 2.7.1 cu126, Transformers 4.53.3, NF4). Leave Bar's Python environment separate. The Colab notebook is outside this cluster workflow.
 
-## Quick start
+## 1. Install alongside existing work
 
-Use an approved Linux NVIDIA GPU host with Python 3.11 and private, persistent storage. Run from the directory containing run.py. The pinned stack is a candidate pending GPU validation. The CPU tests require only NumPy and SciPy. No CPU model fallback exists.
+On the cluster, keep Bar's repository and local changes intact. Extract TraitScope-A1.zip into a fresh directory, or use the updated architecture_1 folder from Git. Use the same activated Qwen environment and model cache that passed the original synthetic check. In a new environment install requirements.txt and prefetch the pinned revision below on a permitted online node.
 
 ```bash
 umask 077
-python3.11 -m venv .venv
-source .venv/bin/activate
-python -m pip install torch==2.7.1 --index-url https://download.pytorch.org/whl/cu126
-python -m pip install -r requirements.txt
-python -m pip check
+export BAR_REPO="$HOME/traitscope/repo"
+test -f "$BAR_REPO/src/benchmark/contract.py"
+# If missing, point BAR_REPO to a separate approved checkout of branch bar.
+# git clone --branch bar --single-branch https://github.com/bar-elhayani/final-project-social-media-psychology.git "$HOME/traitscope/bar-reader"
+# export BAR_REPO="$HOME/traitscope/bar-reader"
+source "$HOME/traitscope/arch2.env"
+export A1_PRIVATE="$HOME/traitscope/runs/a1-fast-v2"
+mkdir -p "$A1_PRIVATE"
+chmod 700 "$A1_PRIVATE"
+export A1_BATCH=8 A1_FAST=1
 python -m unittest discover -s tests -v
-nvidia-smi
-bash scripts/gpu.sh hardware
+bash scripts/bar.sbatch check
 ```
 
-Only on an approved GPU allocation, prefetch the public model before exposing private files. Set HF_HOME to a persistent cache first if the node is ephemeral.
+Use Bar's trusted environment file, or export ARCH2_MANIFEST_DIR and ARCH2_MANIFEST_HASH directly using the independently approved value. The standard directory is ~/traitscope/manifest/approved with manifest.json and users.jsonl. See [Bar's environment](https://github.com/bar-elhayani/final-project-social-media-psychology/blob/bar/cluster/arch2/arch2.env.example) and [contract](https://github.com/bar-elhayani/final-project-social-media-psychology/blob/bar/src/benchmark/contract.py). The reader imports Bar's actual load_manifest with require_approved=True. It keeps user_key, ordered segments, OCEAN targets and the official split. It stops on an incompatible release or incomplete records. Never regenerate a digest or edit source files to bypass approval. Only text segments reach Qwen. Keep all outputs outside Git.
+
+Optional cache setup if the model is missing, using the same HF_HOME on both nodes
 
 ```bash
-python -c "from common import CFG; from huggingface_hub import snapshot_download; snapshot_download(CFG['model'], revision=CFG['revision'], allow_patterns=['*.json','*.safetensors','*.txt','*.jinja'])"
-HF_HUB_OFFLINE=1 CUBLAS_WORKSPACE_CONFIG=:4096:8 python synthetic_gpu.py
+python -c "from common import CFG; from huggingface_hub import snapshot_download; snapshot_download(CFG['model'],revision=CFG['revision'],allow_patterns=['*.json','*.safetensors','*.txt','*.jinja'])"
 ```
 
-The preflight exercises all five paths with a fictional author and 20 independent direct generations. Inspect the reported GPU, dependency compatibility, memory, errors and repeat hashes. Do not proceed after an incompatible kernel, repeated truncation or unexpected device placement. No model output from the preflight belongs in a performance table.
+## 2. GPU and smoke checks
 
-## Input integration
-
-Obtain Bar's approved manifest release, expected checksum, audit, split statistics, label directions, shared baseline prompt, evaluator and missing-score policy. Read docs/benchmark_manifest_contract.md and docs/pandora_benchmark_protocol.md at the same commit. Compare preprocessing evidence, schema and evaluation on synthetic predictions. Replace the adapter if these differ. Keep original identifiers and order unchanged. Never reformat shared files just to pass local checks. No approval is implied by this README.
-
-The provisional adapter expects these files under A1_PRIVATE/benchmark.
-
-* manifest.csv with user_id (16 lowercase hex), split (train/validation/test), n_words, n_comments, label_type and text_sha256 (SHA-256 of UTF-8 comments joined by LF without trailing LF).
-* texts.jsonl with user_id first and comments as an ordered list of strings. labels.csv with user_id first and O,C,E,A,N. Only requested records are interpreted. File hashing scans bytes for integrity. For strictly sealed releases, use team-provided split readers and signed split digests instead.
-* audit.json with version, traits in OCEAN order, N equal to Neuroticism, scale [0,100], both seeds 42, excluded_subreddits 41 and the boolean attestations listed in benchmark.py. These attestations cannot establish filter correctness independently. Verify the named subreddit file and regex against the data lead's report.
-* checksums.json maps the four preceding filenames to their SHA-256 digests. A1_DIGEST is the independently confirmed SHA-256 of that mapping serialized by Python json.dumps with sort_keys=True and default separators. These are **provisional** conventions. No checksum is generated from untrusted data for approval.
-
-## Pilot
-
-Set the following values only after review. Use a restricted non-synced directory outside the checkout. Never store secrets in this package.
+Use the same GPU type and partition as the successful 4090 job. The command below requests one generic GPU by default. Set GPU_REQUEST to the exact Slurm type followed by :1 if needed. If using a virtualenv, export A1_VENV with its absolute directory. For Conda activate the existing environment before submission. Slurm must export your environment.
 
 ```bash
-export A1_PRIVATE=/approved/private/traits
-export A1_DIGEST='<independently verified digest>'
-export A1_POLICY=mean   # or paired_complete according to the agreed protocol
+a1submit() {
+    sbatch --export=ALL --gpus="${GPU_REQUEST:-1}" --output="$A1_PRIVATE/%x-%j.out" scripts/bar.sbatch "$@"
+}
+a1submit synthetic
+squeue -u "$USER"
+```
+
+Wait for completion between phases. Inspect fiction-*/runtime.json, all 25 synthetic paths and any failed calls. Results on these five fixtures measure technical validity only. If memory is tight reduce A1_BATCH to 4 or 1 before smoke. On repeated runtime errors inspect the private logs and rerun synthetic first.
+
+After confirming data access, protocol and missing policy, use the agreed value mean or paired_complete. Set A1_CONTRACT_REVIEWED only after review.
+
+```bash
+export A1_POLICY=mean  # change if the team selected paired_complete
 export A1_CONTRACT_REVIEWED=yes
-bash scripts/gpu.sh check
-bash scripts/gpu.sh smoke
+a1submit smoke
 ```
 
-Review runs/<digest>/smoke/runtime.json and repeat.json under A1_PRIVATE. The first five authors in a Train-only seed-42 permutation form the smoke group. The same first five are included in the 30-author pilot, timed independently. A separate 20-call stability diagnostic uses a single fixed input. Inspect valid, distinct, raw_distinct and stable. The hard quality checks use at least 95% valid rows in each condition and 90% exact quotes across extraction attempts. Check stage token limits and profile semantics manually.
+Inspect runs/<approved hash>/smoke under A1_PRIVATE. Review repeat.json for 20 direct generations on one input, runtime.json and complete.json. Require passed=true (at least 95% coverage per condition and 90% exact quote matches overall). Review strict coverage too. Then run
 
 ```bash
-bash scripts/gpu.sh pilot
-# Alternative on the cluster, from this directory with the virtualenv activated
-sbatch scripts/job.sbatch pilot
+a1submit pilot
 ```
 
-Use one writer. Resubmit the identical command after interruption. Successful calls and completed rows are reused within the same run. Finalized failure rows are retained. A changed signature blocks resume. Slurm requests one GPU for eight hours. Adjust queue and time for the site. Review the private pilot_he.md, runtime.json, timing.csv and run.json. Inspect both reviewer sheets locally for residual identifiers before authorized review. Rate each example independently for relevance (yes/no), recording rationale. Do not distribute unreviewed quotations. Fewer than 50 verified examples require further approved Train auditing. No agreement is inferred.
+Review pilot_he.md and runtime.json under pilot. Check the 30 Train authors, quote relevance and correction rates. Stop for review before Validation. Keep reviewer sheets private.
 
-**Stop here.** Present measured cost and runtime to the project owner. The following flags attest to approvals already received and must never be used in anticipation of approval.
+## 3. Speed and interpretation
 
-## Validation, lock and Test
+Three hours is a target for one Validation and Test pass combined. The script has no 3-hour cutoff. Each Slurm request defaults to eight hours subject to cluster policy. Override with an allowed longer --time at submission if needed. After interruption resubmit the identical phase, keeping the same files, checkout, settings and output root. Completed rows including failures are retained. Use a new private output root after changing settings or code. Only one writer per run.
+
+A1_BATCH=8 groups requests across independent authors with left padding and separate attention masks. One GPU worker splits oversized batches on failure. Timing per request allocates batch time across its members. Use throughput_s_per_user on an uninterrupted pilot, not summed author latency. Multiply by the combined validation and test counts and divide by 3600. Add queue, model loading, evaluation and earlier checks separately. GPU kernels can yield different greedy outputs across batch shapes. Use batch 1 for the sequential reference.
+
+Fast mode keeps C1–C5, all 50 items, 5 mixed blocks, prompt v1, NF4, greedy decoding and 2000 bootstrap samples. It omits extra prompt sensitivity sweeps. For the original sweeps set A1_FAST=0 before smoke in a separate output root, and run validation with --version v1, E2, P2, D2 and Q2 sequentially before freeze. Never choose settings from Test.
+
+C3 and C4 share evidence and profiles. C5 has a separate cache. P requires exactly one reference per verified record. Q permits equivalent JSON forms. After one retry only otherwise valid none conflicts become neutral 3 with status ok_protocol_corrected. Raw calls and changes stay private. Report strict_coverage and protocol_coverage together with corrected_items and mean_abs_score_shift. The evaluator uses protocol coverage. Check export status mapping with the team before combining predictions.
+
+## 4. Authorized final stages only
+
+Submit each line separately after the previous job succeeds. Wait for team configuration lock before Test. Freeze and report need no GPU and may run in an approved CPU allocation.
 
 ```bash
-for v in v1 E2 P2 D2 Q2; do
-  bash scripts/gpu.sh validation --version "$v" --approved || exit 1
-done
-bash scripts/gpu.sh freeze --approved
-# Only once all three team locks have been confirmed
-bash scripts/gpu.sh test --approved --team-locked
-bash scripts/gpu.sh evaluate --approved --team-locked
-bash scripts/gpu.sh report --approved --team-locked
+a1submit validation --approved
+bash scripts/bar.sbatch freeze --approved
+a1submit test --approved --team-locked
+bash scripts/bar.sbatch report --approved --team-locked
 ```
 
-Evaluation runs inside each validation/test command. The evaluate command reads the saved result without reopening labels. The report command uses aggregate bins and tables. Keep the entire output private. Compare the frozen hash against the team's registered lock before test. The on-disk lock prevents ordinary repeats within one storage root, not deliberate removal or a second independent copy.
-
-The default sensitivity study contains the reference wording and four one-stage alternatives. Set stage_versions in configs/base.json before starting to 1, 2 or 3 per stage. Add E3, P3, D3 or Q3 to the command loop as appropriate. Candidate prompts differ only in that stage's guidance. Selection uses validation C4 Macro Pearson for E/P/Q, with the earliest simpler option within less than 0.02 of the best eligible score. D is absent from C4. Its separate C3 sensitivity result is descriptive and the direct reference stays fixed. No untested combination is selected. Confirm this choice with the team before the official run.
-
-## Colab
-
-Open scripts/colab.ipynb on an approved free GPU runtime. The notebook embeds a source-only ZIP and checks its digest. Execute setup, then enable FREE_GPU_CONFIRMED only after checking allocation. Stop after the synthetic GPU test until private storage and the contract are approved. Reuse the exact same restricted persistent path and release after disconnects. If Drive is authorized, explicitly enable the mount. Otherwise supply an existing approved persistent POSIX mount. Notebook outputs and runtime files are private. Never assume Colab remains connected. After restart repeat setup and model prefetch, remount and rerun the interrupted phase. Completed phases return immediately. For a frozen run skip smoke and pilot cells and restore environment variables via the storage cell. No data upload is built in.
-
-## Provenance and maintenance
-
-* common.py holds deterministic scoring and strict JSON utilities. scripts/key.py rebuilds the item bank from the [official key](https://ipip.ori.org/newBigFive5broadKey.htm). Run only on a development copy and review item digest changes.
-* pipeline.py validates citations, references, output ranges and the ablation schema. experiment.py checkpoints each attempt. gpu.py loads [Qwen3-4B](https://huggingface.co/Qwen/Qwen3-4B) offline.
-* benchmark.py is the only input boundary. run.py controls experiment gates. evaluate.py produces metrics and paired effects. figures.py exports private PDF and PNG figures.
-* Rebuild with python scripts/package.py from the full source release. Only named code and documentation enter the archive. Do not commit any private data or runtime folders. The Git field can be unversioned in Colab. File hashes are authoritative for this build. Archive pip freeze privately for the accepted GPU environment.
+Look in runs/<approved hash>/test for C1.csv through C5.csv, evaluation.json and results.md. No push of raw outputs. If validation has no eligible C4 correlation, investigate training diagnostics rather than forcing a freeze.

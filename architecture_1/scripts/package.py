@@ -2,10 +2,10 @@
 import ast, base64, hashlib, io, json, os, zipfile
 from pathlib import Path
 os.chdir(Path(__file__).resolve().parents[1])
-names=('benchmark common evaluate experiment figures gpu pipeline run sensitivity synthetic_gpu').split()
+names=('bar_data batching q_audit synthetic_matrix benchmark common evaluate experiment figures gpu pipeline run sensitivity synthetic_gpu').split()
 allowed=[n+'.py' for n in names]+['requirements.txt','.gitignore','configs/base.json','configs/ipip50.json',
-    'scripts/gpu.sh','scripts/job.sbatch','scripts/key.py','scripts/package.py',
-    'tests/test_system.py','tests/test_workflow.py','tests/test_diagnostics.py']
+    'scripts/gpu.sh','scripts/bar.sbatch','scripts/job.sbatch','scripts/key.py','scripts/package.py',
+    'tests/test_cluster.py','tests/test_q_audit.py','tests/test_system.py','tests/test_workflow.py','tests/test_diagnostics.py']
 allowed+=['prompts/'+k+'.txt' for k in 'D E P Q full preserve repair system v1 v2 v3'.split()]
 
 def archive(files):
@@ -99,7 +99,7 @@ if ALL_THREE_LOCKED and FULL_RUN_APPROVED and DATA_AUTHORIZED and CONTRACT_CHECK
     for task in ('test','evaluate','report'):
         phase(task,'--approved','--team-locked')""")
 nb=dict(cells=cells,metadata=dict(accelerator='GPU',kernelspec=dict(name='python3',display_name='Python 3',language='python')),nbformat=4,nbformat_minor=5)
-Path('scripts/colab.ipynb').write_text(json.dumps(nb,indent=1),encoding='utf8')
+Path('scripts/colab.ipynb').write_bytes(json.dumps(nb,indent=1).encode('utf8'))
 release=archive(allowed+['scripts/colab.ipynb','README.md','reports/methods.md','reports/status_he.md'])
 assert zipfile.ZipFile(io.BytesIO(release)).testzip() is None
 Path('../TraitScope-A1.zip').write_bytes(release)

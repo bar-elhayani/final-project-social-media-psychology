@@ -45,7 +45,7 @@ def profile(x,ev):
             prose(r['observation'])
             check(ev['evidence'].get(r['ref'],{}).get('trait')==t)
             refs.append(r['ref'])
-    check(sorted(refs)==sorted(ev['evidence']))
+    check(sorted(refs)==sorted(ev['evidence']),'profile_refs')
     return x
 
 def prompt(key):

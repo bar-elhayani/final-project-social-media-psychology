@@ -45,3 +45,34 @@ class GPU:
             raise RuntimeError('OOM') from None
         return dict(raw=self.tok.decode(y,skip_special_tokens=True),seconds=time.perf_counter()-start,
             input_tokens=n,output_tokens=len(y),at_limit=len(y)==limit,vram=t.cuda.max_memory_allocated())
+
+    def batch(self, requests):
+        if len(requests)==1:
+            return [self(*requests[0])]
+        t=self.t
+        start=time.perf_counter()
+        limit=requests[0][1]
+        check(all(n==limit for _,n in requests))
+        ids=[self.tok.apply_chat_template(m,tokenize=True,add_generation_prompt=True,
+                enable_thinking=False) for m,_ in requests]
+        width=max(map(len,ids))
+        check(width+limit<=min(32768,self.net.config.max_position_embeddings),'context overflow')
+        pad=self.tok.eos_token_id
+        t.cuda.reset_peak_memory_stats()
+        with t.inference_mode():
+            batch=t.tensor([[pad]*(width-len(x))+x for x in ids],device='cuda')
+            mask=t.tensor([[0]*(width-len(x))+[1]*len(x) for x in ids],device='cuda')
+            out=self.net.generate(batch,attention_mask=mask,max_new_tokens=limit,
+                do_sample=False,num_beams=1,pad_token_id=pad,use_cache=True)[:,width:].tolist()
+        stop=self.net.generation_config.eos_token_id
+        stops=set(stop if isinstance(stop,list) else [stop])
+        results=[]
+        for x,y in zip(ids,out,strict=True):
+            n=next((j+1 for j,v in enumerate(y) if v in stops),len(y))
+            results.append(dict(raw=self.tok.decode(y[:n],skip_special_tokens=True),
+                input_tokens=len(x),output_tokens=n,vram=t.cuda.max_memory_allocated(),
+                batch_size=len(out),at_limit=n==limit))
+        elapsed=time.perf_counter()-start
+        for r in results:
+            r.update(seconds=elapsed/len(results),batch_seconds=elapsed)
+        return results

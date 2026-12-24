@@ -27,6 +27,8 @@ def main():
     p.add_argument('phase',choices=['hardware','check','smoke','pilot','validation','freeze','test','evaluate','report'])
     p.add_argument('--approved',action='store_true')
     p.add_argument('--team-locked',action='store_true')
+    if os.getenv('A1_FAST')=='1':
+        CFG['stage_versions']=dict.fromkeys('EPDQ',1)
     variants=candidates(CFG['stage_versions'])
     p.add_argument('--version',choices=variants,default='v1')
     a=p.parse_args()
@@ -43,12 +45,17 @@ def main():
         run_locked(private,a,phase,variants)
 
 def run_locked(private,a,phase,variants):
-    db=Benchmark(private/'benchmark',os.environ['A1_DIGEST'])
+    if os.getenv('A1_SOURCE')=='bar':
+        from bar_data import Shared
+        db=Shared()
+    else:
+        db=Benchmark(private/'benchmark',os.environ['A1_DIGEST'])
     counts={s:len(db.ids(s)) for s in ('train','validation','test')}
     if phase=='check':
         db.texts(db.ids('train'))
         db.labels('train')
         print(counts,db.hash)
+        print('3h combined target seconds per user',10800/(counts['validation']+counts['test']))
         return
     check(os.getenv('A1_CONTRACT_REVIEWED')=='yes','review shared contract and privacy before running')
     base=private/'runs'/db.hash
@@ -57,6 +64,7 @@ def run_locked(private,a,phase,variants):
     check(policy in ('mean','paired_complete'))
     source=identity()
     common=dict(source=source,config=CFG,manifest=db.hash,version=db.version,policy=policy)
+    common['batch']=int(os.getenv('A1_BATCH','1'))
     signature=digest(common)
     frozen=base/'frozen.json'
     if phase in ('validation','freeze','test','evaluate','report'):
@@ -142,7 +150,14 @@ def run_locked(private,a,phase,variants):
         val=s['total_s']+sum(extra[v[0]] for v in variants[1:])
         hours=(val*counts['validation']+s['total_s']*counts['test'])/len(ids)/3600
         lines.append(f"זמן משוער עבור {len(variants)} גרסאות ולמבחן עם שימוש חוזר {hours:.2f} שעות GPU. ללא שימוש חוזר בין גרסאות {s['mean_s']*(len(variants)*counts['validation']+counts['test'])/3600:.2f} שעות GPU.")
-        save(out/'pilot_he.md','\n\n'.join(lines))
+        if 'throughput_s_per_user' in s:
+            sec=s['throughput_s_per_user']
+            forecast=sec*(len(variants)*counts['validation']+counts['test'])/3600
+            lines=[lines[0]]
+            lines.append(f"תחזית לפי זמן קיר בפיילוט רציף, כולל כל הגרסאות וללא המתנה וטעינה: {forecast:.2f} שעות. זמני משתמשים חופפים בהרצה מקובצת.")
+        if s.get('resumed'):
+            lines=[lines[0], 'פיילוט שחודש. יש לסכם זמני קיר של כל ההקצאות לקבלת אומדן.']
+        save(out/'pilot_he.md' ,'\n\n'.join(lines))
     if split!='train':
         if not (out/'evaluation.json').exists():
             train=db.labels('train')

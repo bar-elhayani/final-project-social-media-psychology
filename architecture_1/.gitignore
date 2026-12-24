@@ -18,3 +18,4 @@ results/
 .venv/
 __pycache__/
 .ipynb_checkpoints/
+!scripts/bar.sbatch
