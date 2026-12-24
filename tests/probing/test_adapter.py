@@ -61,3 +61,22 @@ def test_team_contract_projection_preserves_ids_order_and_whitespace(tmp_path):
     assert np.array_equal(y,[[1,2,3,4,5]])
     with pytest.raises(ContractError):
         derived.load("test")
+
+    # Bar's approved source is a sibling of our private A3 workspace; no copy
+    # or write to the canonical source is necessary. Verify the explicit path
+    # gate and the unchanged original bytes with the fabricated manifest.
+    before={name:file_hash(src/name) for name in ("manifest.json","users.jsonl")}
+    isolated=tmp_path/"isolated_a3"; isolated.mkdir()
+    external={**a,"private_root":str(isolated)}
+    target=isolated/"projection"
+    with pytest.raises(ContractError,match="External canonical source"):
+        partition_team_manifest(Access(isolated,external,RESEARCH_COMMAND),src,target,m.content_hash)
+    external["canonical_manifest_source"]=str(tmp_path/"wrong")
+    with pytest.raises(ContractError,match="External canonical source"):
+        partition_team_manifest(Access(isolated,external,RESEARCH_COMMAND),src,target,m.content_hash)
+    external["canonical_manifest_source"]=str(src.resolve())
+    with pytest.raises(ContractError,match="Projection path outside"):
+        partition_team_manifest(Access(isolated,external,RESEARCH_COMMAND),src,tmp_path/"other",m.content_hash)
+    assert not target.exists()
+    assert partition_team_manifest(Access(isolated,external,RESEARCH_COMMAND),src,target,m.content_hash)==fp
+    assert {name:file_hash(src/name) for name in before}==before

@@ -21,9 +21,22 @@ def partition_team_manifest(access: Access, source: Path, destination: Path, exp
     from src.benchmark.contract import load_manifest, ManifestError
     require(access.approval.get("manifest_steward_partition_authorized") is True,
             "Separate data-steward partition approval required")
-    require(source.resolve().is_relative_to(access.private.resolve()) and
-            destination.resolve().is_relative_to(access.private.resolve()),
-            "Manifest path outside private root")
+    source, destination = source.resolve(), destination.resolve()
+    require(destination.is_relative_to(access.private.resolve()),
+            "Projection path outside private root")
+    # On Bar's cluster the canonical two-file manifest already exists outside
+    # the isolated A3 workspace. A steward can explicitly authorize that one
+    # absolute directory; do not grant access to arbitrary neighboring paths.
+    if not source.is_relative_to(access.private.resolve()):
+        approved = access.approval.get("canonical_manifest_source")
+        require(isinstance(approved, str) and Path(approved).is_absolute() and
+                source == Path(approved).resolve(), "External canonical source not explicitly approved")
+        require(not any((p / ".git").exists() for p in (source, *source.parents)),
+                "Canonical source must be outside Git checkout")
+        require(all((source / name).is_file() and (source / name).resolve().parent == source
+                    for name in ("manifest.json", "users.jsonl")), "Canonical files missing or outside approved source")
+    require(not destination.is_relative_to(source) and not source.is_relative_to(destination),
+            "Canonical source and projection must be separate")
     require(not destination.exists(), "Destination exists")
     require(access.approval.get("canonical_manifest_sha256") == expected_hash and
             isinstance(expected_hash, str) and re.fullmatch(r"[0-9a-f]{64}", expected_hash),

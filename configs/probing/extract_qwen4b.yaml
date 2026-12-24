@@ -1,7 +1,8 @@
 model_id: Qwen/Qwen3-4B
-# Intentionally unset: team must verify and supply immutable commit hashes.
-model_revision: null
-tokenizer_revision: null
+# Same pinned model and tokenizer as Architecture 1 (yahli, 6082e682).
+# Actual snapshot availability and the resolved config still require approval.
+model_revision: "1cfa9a7208912126459214e8b04321603b3df60c"
+tokenizer_revision: "1cfa9a7208912126459214e8b04321603b3df60c"
 layers: [1, 9, 18, 27, 35, 36]
 hidden_size: 2560
 num_hidden_layers: 36

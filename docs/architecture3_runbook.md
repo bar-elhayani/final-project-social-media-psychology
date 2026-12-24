@@ -16,6 +16,11 @@ The team reports 1,143 users, 800 train / 172 validation / 171 test. The protoco
 uses the original 0–100 OCEAN labels with mixed questionnaires and raw/percentile scores, and
 does not collapse whitespace. Keep all original segments, IDs and split assignments unchanged.
 The original manifest files are `manifest.json` and `users.jsonl` and live outside git.
+For deployment on Bar's existing BGU account, use the dedicated
+[Bar cluster runbook](architecture3_bar_cluster.md) and `cluster/probing/bar.env.example`.
+The original source remains at the documented `~/traitscope/manifest/approved`;
+the A3 projection and results live in a separate private root. The steward may
+explicitly approve that exact absolute external source without copying it.
 The team reports authorization for PANDORA on the BGU cluster. The required Reddit removal/account
 deletion check remains an open data-governance item in the team's protocol: agree with the supervisor
 before processing. Never transfer participant data to a public repo, external LLM, or unapproved cloud.
@@ -42,9 +47,10 @@ only; they are not experimental outputs. No GPU model, real corpus, or private m
 - Confirm the supervisor's data-governance decision, data authorization, an isolated private
   compute/storage root outside git, and the GPU account/partition/type. Verify via `sinfo` and
   `nvidia-smi` on an allocated node. Do not use the CPU login node for heavy jobs.
-- Obtain the exact Qwen3-4B model and tokenizer revision agreed with Architecture 1. At review,
-  no shared Qwen3 checkpoint pin or GTE baseline was found. Set the immutable model and tokenizer
-  commit hashes in a private copy of the extraction YAML. Install the appropriate CUDA PyTorch build
+- Confirm the Qwen3-4B model and tokenizer revision already configured in the extraction YAML,
+  aligned with [Architecture 1's config](https://github.com/bar-elhayani/final-project-social-media-psychology/blob/6082e68211fd9c2264be98dcc8fca72a21b5c827/architecture_1/configs/base.json):
+  `1cfa9a7208912126459214e8b04321603b3df60c`. The pin is documented but the actual snapshot is not
+  verified. Retain the immutable revision in a private config and pre-cache it. Install the appropriate CUDA PyTorch build
   and `requirements-probing-gpu.txt` on approved infrastructure; check NF4/FP16 support.
 - Obtain compatible GTE predictions/embeddings and comparison approval from the team. No
   common standalone evaluator was found; the A3 reference evaluator and A2 metrics must be
@@ -56,7 +62,8 @@ only; they are not experimental outputs. No GPU model, real corpus, or private m
 python -m src.probing config-hashes --config "$TS_CONFIG"
 ```
   All real operations require the exact user command `RUN REAL EXPERIMENTS`.
-  The configuration intentionally refuses unresolved model/tokenizer revisions.
+  The configuration refuses unresolved revisions; the A1 pin is pre-filled, but actual config
+  approval, availability and GPU verification are still required.
 
 ## 3. Authorized steward: project the official manifest into sealed split files
 
@@ -125,16 +132,19 @@ For precision, NF4 vs alternate FP16/FP32 is train-only. If limited resources, d
 ### Slurm
 
 ```sh
-export TS_ACCOUNT=YOUR_APPROVED_ACCOUNT TS_PARTITION=YOUR_APPROVED_PARTITION
-export TS_GRES=gpu:1 TS_SHARDS=4 TS_MEM=32G TS_TIME=08:00:00
+export TS_PARTITION=YOUR_APPROVED_PARTITION
+# TS_ACCOUNT is optional when the cluster provides a default account (as Bar's did).
+export TS_GRES=gpu:1 TS_SHARDS=1 TS_MAX_PARALLEL=1 TS_MEM=32G
 python -m src.probing.slurm                # dry plan
 # Only when real execution has been authorized:
 python -m src.probing.slurm --submit
 ```
 
 Actual partition, GPU type, time, memory, and shard count depend on measured smoke resources.
-Validate scripts with `bash -n` and package versions on cluster. The scheduler trains/extracts,
-then validation, then fit/controls with dependency checks. Store logs and outputs privately.
+Validate scripts with `bash -n` and package versions on cluster. The scheduler runs the
+authorized real smoke first, then train extraction, validation extraction, and fit/controls
+with `afterok` dependency checks. Store logs and outputs privately. Define either `TS_GPU_TYPE`
+or `TS_GRES` (not both). All Qwen model/tokenizer revisions must be pre-cached; job loading is offline.
 The team's Architecture 2 runbook confirms RTX 4090 was used there, not guaranteed for A3.
 
 ## 5. Held-out test (separate lock and approval)
@@ -154,7 +164,7 @@ Only safe, explicitly approved aggregate results and hashes may be published.
 ## 6. Readiness limitations
 
 PREPARE implements and tests software using fixtures; neither the private manifest nor the
-GPU/weights were downloaded or executed. Actual model revisions, CUDA compatibility, real smoke
+GPU/weights were downloaded or executed. Actual pinned artifact availability, CUDA compatibility, real smoke
 measurements, canonical GTE predictions and shared evaluator integration remain unverified.
 The canonical protocol and benchmark counts are team-reported, not new A3 experimental results.
 Real execution is blocked until authorization, actual private input, resolved config and compute access.

@@ -8,6 +8,7 @@
   "candidate_build_authorized": false,
   "manifest_steward_partition_authorized": false,
   "canonical_manifest_reference": "",
+  "canonical_manifest_source": null,
   "canonical_manifest_sha256": "2decd42502772b36051835032ec66a26d331fc0b3e2826faae01f319b7bf7962",
   "extract_config_sha256": null,
   "probe_config_sha256": null,

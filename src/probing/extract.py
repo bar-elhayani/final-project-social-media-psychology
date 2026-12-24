@@ -22,8 +22,10 @@ class FrozenQwen:
         random.seed(cfg["seed"]); np.random.seed(cfg["seed"]); torch.manual_seed(cfg["seed"])
         if torch.cuda.is_available(): torch.cuda.manual_seed_all(cfg["seed"])
         torch.use_deterministic_algorithms(True,warn_only=True)
-        self.tokenizer=AutoTokenizer.from_pretrained(cfg["model_id"],revision=cfg["tokenizer_revision"],trust_remote_code=False)
-        config=AutoConfig.from_pretrained(cfg["model_id"],revision=cfg["model_revision"],trust_remote_code=False)
+        # Match the BGU cluster's offline artifact workflow; cache immutable
+        # revisions before scheduling. Never attempt a model download in a job.
+        self.tokenizer=AutoTokenizer.from_pretrained(cfg["model_id"],revision=cfg["tokenizer_revision"],trust_remote_code=False,local_files_only=True)
+        config=AutoConfig.from_pretrained(cfg["model_id"],revision=cfg["model_revision"],trust_remote_code=False,local_files_only=True)
         require(config.hidden_size==2560 and config.num_hidden_layers==36,"Qwen config mismatch")
         require(config.model_type=="qwen3","Not Qwen3 architecture")
         dtype={"nf4":getattr(torch,cfg["compute_dtype"]),"fp16":torch.float16,"fp32":torch.float32}[cfg["precision"]]
@@ -36,7 +38,7 @@ class FrozenQwen:
         else:
             if cfg["precision"]=="nf4":
                 kw["quantization_config"]=BitsAndBytesConfig(load_in_4bit=True,bnb_4bit_quant_type="nf4",bnb_4bit_compute_dtype=dtype,bnb_4bit_use_double_quant=cfg["double_quant"])
-            self.model=AutoModel.from_pretrained(cfg["model_id"],revision=cfg["model_revision"],device_map="auto" if torch.cuda.is_available() else None,**kw)
+            self.model=AutoModel.from_pretrained(cfg["model_id"],revision=cfg["model_revision"],device_map="auto" if torch.cuda.is_available() else None,local_files_only=True,**kw)
         self.model.eval().requires_grad_(False)
         self.device=self.model.get_input_embeddings().weight.device
         self.pad_id=self.tokenizer.pad_token_id

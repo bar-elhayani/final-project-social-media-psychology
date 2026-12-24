@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 set -euo pipefail
+umask 077
 : "${TS_PRIVATE:?approved private directory required}"
 : "${TS_MANIFEST:?approved manifest directory required}"
 : "${TS_APPROVAL:?approval JSON required}"

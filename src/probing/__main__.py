@@ -281,7 +281,7 @@ def heldout(ctx,args):
 
 def main(argv=None):
     parser=argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("action",nargs="?",default="prepare",choices=["prepare","environment-check","config-hashes","manifest-check","build-candidate","partition-manifest","partition-team-manifest","smoke","extract","verify-features","fit","controls","precision","lock","run","heldout"])
+    parser.add_argument("action",nargs="?",default="prepare",choices=["prepare","environment-check","config-hashes","manifest-check","submission-check","build-candidate","partition-manifest","partition-team-manifest","smoke","extract","verify-features","fit","controls","precision","lock","run","heldout"])
     for flag in ("private-root","approval","manifest","source","schema","subreddits","regex","key-file","gte-predictions","team-approval","source-hashes","gte-train-features","gte-validation-features"):
         parser.add_argument("--"+flag,type=Path)
     parser.add_argument("--authorize",default="")
@@ -301,6 +301,8 @@ def main(argv=None):
         if args.action=="environment-check": print(json.dumps(environment(),indent=2)); return 0
         if args.action=="config-hashes": print(json.dumps({"extract_config_sha256":digest(yaml_config(args.config)),"probe_config_sha256":digest(yaml_config(args.probe_config))})); return 0
         if args.action=="manifest-check": check_manifest(args); return 0
+        if args.action=="submission-check":
+            config(args,access(args)); check_manifest(args); return 0
         if args.action=="build-candidate": build_candidate(args); return 0
         if args.action=="partition-team-manifest":
             from .adapter import partition_team_manifest
