@@ -1,0 +1,1 @@
+Add two top-level arrays: "contradictions" containing {"trait":"C","segments":["s01","s02"]} for opposing observations within a trait, and "not_observable" listing trait letters lacking evidence. Retain both contexts. Silence is not evidence of a low trait.

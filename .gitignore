@@ -1,27 +1,49 @@
-# Raw data
-data/raw/
-data/PANDORA/
-data/FND_TND/
-data/IO/
-
-# Python
-__pycache__/
-*.pyc
-.venv/
-venv/
-
-# macOS
-.DS_Store
-
-# IDE
-.idea/
-
-# Models / checkpoints
+# Private participant data, model outputs, approvals and credentials (all subprojects)
+**/data/**
+**/private/
+**/manifest/
+**/manifests/
+**/predictions/
+**/features/
+**/artifacts/
+**/runs/
+**/outputs/
+**/checkpoints/
+**/hf-cache/
+**/logs/
+*.jsonl
+*.parquet
+*.npz
+*.npy
+*.pkl
+*.pickle
+*.sqlite
+*.db
 *.pt
 *.pth
 *.ckpt
 *.bin
+*.safetensors
+*.key
+*.pem
+.env
+.env.*
+!*.env.example
+approval.json
+team-test-approval.json
+*heldout-approval.json
+*.zip
+*.xlsx
+# Keep the non-sensitive data handling instructions, not participant data.
+!**/data/README.md
 
-# Temporary outputs
-outputs/
-checkpoints/
+# Development environment and transient files
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.ipynb_checkpoints/
+.DS_Store
+.idea/
+*.log

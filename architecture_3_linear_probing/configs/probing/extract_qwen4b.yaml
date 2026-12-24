@@ -1,0 +1,20 @@
+model_id: Qwen/Qwen3-4B
+# Same pinned model and tokenizer as Architecture 1 (yahli, 6082e682).
+# Actual snapshot availability and the resolved config still require approval.
+model_revision: "1cfa9a7208912126459214e8b04321603b3df60c"
+tokenizer_revision: "1cfa9a7208912126459214e8b04321603b3df60c"
+layers: [1, 9, 18, 27, 35, 36]
+hidden_size: 2560
+num_hidden_layers: 36
+chunk_tokens: 512
+batch_size: 8
+# Keep authors separate; only independent padded chunks share a GPU batch.
+author_batch_size: 8
+delimiter: "\n\n"
+precision: nf4
+compute_dtype: float16
+double_quant: true
+attention: sdpa
+seed: 42
+repeat_rtol: 0.005
+repeat_atol: 0.005

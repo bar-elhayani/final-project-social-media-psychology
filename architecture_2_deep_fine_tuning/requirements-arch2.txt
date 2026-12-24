@@ -1,0 +1,6 @@
+# Architecture 2 (supervised fine-tuning). Python 3.13.
+# Linux/CUDA 12.6 (Pascal GPUs): install torch first with
+#   pip install torch==2.14.1 --index-url https://download.pytorch.org/whl/cu126
+torch==2.14.1
+transformers==5.27.1
+peft==0.22.0

@@ -1,0 +1,40 @@
+{
+  "config_id": "pandora_benchmark_v1",
+  "status": "FINAL protocol; manifests stay 'proposed' until the other team members confirm",
+  "decisions_approved_by": ["Bar Elhayani"],
+  "approval_note": "Approval by the other team members has not been confirmed.",
+  "dataset": {"name": "PANDORA", "version": "comments_since_2015"},
+  "labels": {
+    "exclude_label_types": ["description"],
+    "keep_missing_label_type": true,
+    "score_min": 0,
+    "score_max": 100,
+    "harmonization": "none",
+    "invert_neuroticism_for_tests": []
+  },
+  "text": {
+    "language": "en",
+    "min_words_per_comment": 5,
+    "personality_subreddits_file": "benchmark/configs/personality_subreddits_41_v1.json",
+    "leak_regex_source": "scripts/opus_extremes_experiment/build_zero_shot_prompts.py",
+    "extra_leak_patterns": [],
+    "strip_quoted_lines": false,
+    "collapse_whitespace": false,
+    "drop_texts_shared_between_users": true
+  },
+  "budget": {
+    "words_per_user": 1000,
+    "min_usable_words": 1000,
+    "selection": "seeded_random_whole_comments",
+    "overshoot_tolerance": 0.10,
+    "min_selected_words": 900,
+    "max_selected_words": 1100
+  },
+  "split": {
+    "split_id": "pandora-70-15-15-v1",
+    "method": "stratified_by_test_and_label_type",
+    "seed": 42,
+    "ratios": [0.70, 0.15, 0.15]
+  },
+  "manifest": {"manifest_id": "pandora-big5", "manifest_version": "1"}
+}

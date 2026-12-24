@@ -1,0 +1,176 @@
+{
+ "participants_in_list": 400,
+ "participants_in_groups": 400,
+ "participant_list_equals_group_members": true,
+ "participants_found_in_profiles": 400,
+ "profiles_rows": 10295,
+ "profiles_unique_authors": 10295,
+ "overlap_external_and_participants": 0,
+ "external_n": 1024,
+ "external_n_unique_authors": 1024,
+ "rule": "full Big Five present AND label type not in ['description'] AND author not among the 400 participants",
+ "recomputed_equals_stored_all": {
+  "openness": true,
+  "conscientiousness": true,
+  "extraversion": true,
+  "agreeableness": true,
+  "neuroticism": true
+ },
+ "stored_n_external": {
+  "all": 1024,
+  "m": 139,
+  "f": 16
+ },
+ "recomputed_n_by_gender": {
+  "m": 139,
+  "f": 16
+ },
+ "gender_missing_or_other_in_external": 869,
+ "gender_value_counts_external": {
+  "missing": 854,
+  "m": 139,
+  "f": 16,
+  "t": 15
+ },
+ "type_counts_external": {
+  "scores": 522,
+  "percentiles": 502
+ },
+ "type_counts_participants": {
+  "scores": 268,
+  "percentiles": 132
+ },
+ "test_name_counts_external": {
+  "truity": 408,
+  "understand myself": 331,
+  "ipip120": 110,
+  "personality assessor": 60,
+  "ipip300": 49,
+  "outofservice": 30,
+  "hexaco": 22,
+  "123test": 11,
+  "seemypersonality": 1,
+  "qualtrics": 1,
+  "bfi2": 1
+ },
+ "test_name_counts_participants": {
+  "truity": 219,
+  "ipip120": 54,
+  "understand myself": 49,
+  "ipip300": 28,
+  "hexaco": 18,
+  "personality assessor": 14,
+  "outofservice": 12,
+  "123test": 6
+ },
+ "participants_with_description_labels": 0,
+ "external_has_english_comment_count_stats": {
+  "median_en_comments": 342.0,
+  "share_with_zero_en_comments": 0.0
+ },
+ "participants_mean": {
+  "openness": 62.63875,
+  "conscientiousness": 42.6075,
+  "extraversion": 38.02625,
+  "agreeableness": 41.83125,
+  "neuroticism": 47.8275
+ },
+ "external_mean_all": {
+  "openness": 62.328125,
+  "conscientiousness": 39.51171875,
+  "extraversion": 36.83544921875,
+  "agreeableness": 41.5947265625,
+  "neuroticism": 49.88134765625
+ },
+ "external_sd_all": {
+  "openness": 28.270205967671078,
+  "conscientiousness": 30.42993264785644,
+  "extraversion": 30.927571605745314,
+  "agreeableness": 30.84395042997131,
+  "neuroticism": 32.65414357490026
+ },
+ "alternatives_macro_mae_on_40_groups": {
+  "stored_external_all": {
+   "mean": {
+    "openness": 62.328125,
+    "conscientiousness": 39.51171875,
+    "extraversion": 36.83544921875,
+    "agreeableness": 41.5947265625,
+    "neuroticism": 49.88134765625
+   },
+   "macro_mae": 7.5322177734375
+  },
+  "external_known_gender_mf_only": {
+   "mean": {
+    "openness": 66.66774193548387,
+    "conscientiousness": 43.23548387096774,
+    "extraversion": 38.81935483870968,
+    "agreeableness": 36.91612903225806,
+    "neuroticism": 48.55161290322581
+   },
+   "macro_mae": 7.7093467741935475
+  },
+  "external_mf_equal_weight": {
+   "mean": {
+    "openness": 68.01764838129496,
+    "conscientiousness": 49.46380395683453,
+    "extraversion": 42.86746852517986,
+    "agreeableness": 34.810139388489205,
+    "neuroticism": 45.362522482014384
+   },
+   "macro_mae": 8.64276214028777
+  },
+  "external_same_test_names_as_participants": {
+   "mean": {
+    "openness": 62.25465230166503,
+    "conscientiousness": 39.48481880509305,
+    "extraversion": 36.75171400587659,
+    "agreeableness": 41.54652301665034,
+    "neuroticism": 49.810479921645445
+   },
+   "macro_mae": 7.533051175318315
+  },
+  "external_scores_type_only": {
+   "mean": {
+    "openness": 58.810344827586206,
+    "conscientiousness": 39.780651340996165,
+    "extraversion": 37.73180076628353,
+    "agreeableness": 42.46743295019157,
+    "neuroticism": 45.82950191570881
+   },
+   "macro_mae": 7.575318965517242
+  },
+  "external_with_description_labels": {
+   "mean": {
+    "openness": 62.50085616438356,
+    "conscientiousness": 39.41866438356164,
+    "extraversion": 36.84631849315068,
+    "agreeableness": 42.25513698630137,
+    "neuroticism": 50.57491438356164
+   },
+   "macro_mae": 7.56846404109589
+  },
+  "participants_overall_mean_(oracle, uses evaluation targets; NOT a valid baseline)": {
+   "mean": {
+    "openness": 62.63875,
+    "conscientiousness": 42.6075,
+    "extraversion": 38.02625,
+    "agreeableness": 41.83125,
+    "neuroticism": 47.8275
+   },
+   "macro_mae": 7.387474999999999
+  }
+ },
+ "alternative_n": {
+  "known_gender_mf": 155,
+  "same_test_names": 1021,
+  "scores_type_only": 522
+ },
+ "group_reference_mean_over_40_groups": {
+  "openness": 62.638749999999995,
+  "conscientiousness": 42.6075,
+  "extraversion": 38.02625,
+  "agreeableness": 41.83125,
+  "neuroticism": 47.8275
+ }
+}

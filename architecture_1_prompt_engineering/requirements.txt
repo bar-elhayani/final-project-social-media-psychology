@@ -1,0 +1,11 @@
+numpy==1.26.4
+scipy==1.15.2
+matplotlib==3.10.1
+torch==2.7.1
+transformers==4.53.3
+accelerate==1.8.1
+bitsandbytes==0.46.1
+psutil==7.0.0
+huggingface-hub==0.33.4
+tokenizers==0.21.2
+safetensors==0.5.3

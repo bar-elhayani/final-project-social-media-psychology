@@ -1,0 +1,33 @@
+{
+  "mode": "PREPARE",
+  "real_experiments": "NOT RUN",
+  "heldout": "NOT ACCESSED",
+  "target_branch": "menashko",
+  "reviewed_branch_base": "e2a5868444516309a0ddbc4a1ae1bb20f4fdbd7e",
+  "shared_protocol_commit": "2c53863f0e5861eadbd3080bcc96a17ebebf889f",
+  "architecture1_config_commit": "6082e68211fd9c2264be98dcc8fca72a21b5c827",
+  "configured_model_and_tokenizer_revision": "1cfa9a7208912126459214e8b04321603b3df60c",
+  "bar_cluster_source_documented_path": "~/traitscope/manifest/approved",
+  "bar_cluster_source_live_access_verified": false,
+  "team_documented_canonical_manifest_sha256": "2decd42502772b36051835032ec66a26d331fc0b3e2826faae01f319b7bf7962",
+  "team_documented_split_counts": {"train": 800, "validation": 172, "test": 171},
+  "canonical_manifest_bytes_verified": false,
+  "code_sha256": "fa01d531891077b33ee60097f07e90761694fe0ca3f93b6f5e85518c4a24bfe1",
+  "software_tests": {"command": "python -m pytest -q tests/probing", "passed": 45, "failed": 0, "data": "synthetic fixtures and mocked model and scheduler only"},
+  "runtime_target": "approximately 2-4 compute hours on suitable GPU; no artificial 4-hour cutoff; default Slurm wall-time request 8 hours",
+  "fast_path": {"full_cohort_retained": true, "shuffle_runs": 100, "author_batch_size": 8, "chunk_batch_size": 8, "shuffle_ridge_factorization_reuse": true},
+  "synthetic_ridge_timing_only": {"train": 800, "validation": 172, "features": 2560, "alphas": 13, "permutations": 3, "reference_seconds": 4.76, "cached_seconds": 0.20, "approximate_substep_speedup": 24, "max_abs_prediction_delta": 3.7e-13},
+  "slurm_dry_run": "PASSED; NO JOB SUBMITTED",
+  "shell_syntax_check": "PENDING ON LINUX; local Git Bash could not start due to Windows sandbox access restriction",
+  "real_gpu_smoke": "NOT RUN",
+  "next_user_command": "RUN REAL EXPERIMENTS",
+  "required_before_real_run": [
+    "authorized BGU compute and private storage",
+    "team-approved canonical manifest files and steward-approved derived projection",
+    "supervisor decision on PANDORA removal-check obligation",
+    "confirm A1-aligned immutable model/tokenizer revision, pre-cache model artifacts and approve resolved config hashes",
+    "compatible GPU environment and ten-train-user smoke",
+    "GTE baseline and shared evaluation agreement for formal comparison",
+    "separate team selection locks and held-out evaluation authorization"
+  ]
+}

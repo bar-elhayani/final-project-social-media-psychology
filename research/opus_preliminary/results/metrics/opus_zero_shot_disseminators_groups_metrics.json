@@ -1,0 +1,107 @@
+{
+ "n_groups": 93,
+ "per_trait": {
+  "openness": {
+   "n_all": 93,
+   "pearson_all": 0.12825474221580246,
+   "spearman_all": 0.15372446699860565,
+   "n_extreme_groups": 40,
+   "n_high": 20,
+   "n_low": 20,
+   "auc_high_vs_low": 0.6575,
+   "auc_ci95": [
+    0.48302942708333335,
+    0.8244949494949494
+   ],
+   "mean_pred_true_high": 54.05,
+   "mean_pred_true_low": 50.2,
+   "pred_mean_all": 53.784946236559136,
+   "pred_std_all": 7.037303770049166,
+   "auc_true_groups_only": 0.3787878787878788,
+   "auc_fake_groups_only": 0.5359477124183005
+  },
+  "conscientiousness": {
+   "n_all": 93,
+   "pearson_all": -0.0894954709373593,
+   "spearman_all": -0.04497175551269555,
+   "n_extreme_groups": 40,
+   "n_high": 20,
+   "n_low": 20,
+   "auc_high_vs_low": 0.49875,
+   "auc_ci95": [
+    0.3195354107926065,
+    0.6850312499999999
+   ],
+   "mean_pred_true_high": 39.75,
+   "mean_pred_true_low": 39.95,
+   "pred_mean_all": 40.1505376344086,
+   "pred_std_all": 3.0689083785086226,
+   "auc_true_groups_only": 0.5277777777777778,
+   "auc_fake_groups_only": 0.39610389610389607
+  },
+  "extraversion": {
+   "n_all": 93,
+   "pearson_all": -0.14350567044821366,
+   "spearman_all": -0.1198777669184508,
+   "n_extreme_groups": 40,
+   "n_high": 20,
+   "n_low": 20,
+   "auc_high_vs_low": 0.42874999999999996,
+   "auc_ci95": [
+    0.2731715652768284,
+    0.601010101010101
+   ],
+   "mean_pred_true_high": 54.85,
+   "mean_pred_true_low": 55.55,
+   "pred_mean_all": 55.333333333333336,
+   "pred_std_all": 2.6894190655965584,
+   "auc_true_groups_only": 0.33333333333333337,
+   "auc_fake_groups_only": 0.5343137254901961
+  },
+  "agreeableness": {
+   "n_all": 93,
+   "pearson_all": 0.012199879967256903,
+   "spearman_all": 0.10204145230946235,
+   "n_extreme_groups": 40,
+   "n_high": 20,
+   "n_low": 20,
+   "auc_high_vs_low": 0.5662499999999999,
+   "auc_ci95": [
+    0.3874444444444445,
+    0.7376488095238094
+   ],
+   "mean_pred_true_high": 38.0,
+   "mean_pred_true_low": 36.9,
+   "pred_mean_all": 37.17204301075269,
+   "pred_std_all": 5.667533752599957,
+   "auc_true_groups_only": 0.3125,
+   "auc_fake_groups_only": 0.46875
+  },
+  "neuroticism": {
+   "n_all": 93,
+   "pearson_all": 0.07165791185066256,
+   "spearman_all": 0.10295621767478495,
+   "n_extreme_groups": 40,
+   "n_high": 20,
+   "n_low": 20,
+   "auc_high_vs_low": 0.65625,
+   "auc_ci95": [
+    0.4886912593984962,
+    0.8106060606060606
+   ],
+   "mean_pred_true_high": 57.45,
+   "mean_pred_true_low": 55.85,
+   "pred_mean_all": 56.87096774193548,
+   "pred_std_all": 4.0193772760381,
+   "auc_true_groups_only": 0.7103174603174603,
+   "auc_fake_groups_only": 0.48484848484848486
+  }
+ },
+ "macro_pearson": -0.004177721470370205,
+ "macro_auc": 0.5615,
+ "mean_abs_inter_trait_corr": {
+  "labels_z": 0.9284927383267167,
+  "opus": 0.3973934103321658
+ },
+ "avg_tokens_in": 3427.5913978494623
+}

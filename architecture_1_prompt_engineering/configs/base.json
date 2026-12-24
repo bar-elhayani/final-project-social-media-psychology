@@ -1,0 +1,1 @@
+{"model":"Qwen/Qwen3-4B","revision":"1cfa9a7208912126459214e8b04321603b3df60c","seed":42,"limits":{"D":160,"E":1800,"P":600,"Q":200},"bootstrap":2000,"stage_versions":{"E":2,"P":2,"D":2,"Q":2},"quantization":"NF4","compute":"float16","thinking":false,"sample":false}

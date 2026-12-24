@@ -1,0 +1,216 @@
+{
+  "sample": {
+    "unique_users": 202,
+    "bucket_slots": 250,
+    "users_in_1_bucket": 158,
+    "users_in_2_buckets": 40,
+    "users_in_3_buckets": 4,
+    "users_in_2plus_buckets": 44,
+    "users_with_missing_trait": 7
+  },
+  "extremes_check": {
+    "score_mismatches_vs_author_profiles": 0,
+    "buckets": {
+      "openness_low": {
+        "n": 25,
+        "min": 0.0,
+        "max": 7.0,
+        "true_25th_place_cutoff": 5.0,
+        "less_extreme_than_cutoff": 6,
+        "labeled_population": 1588
+      },
+      "openness_high": {
+        "n": 25,
+        "min": 98.0,
+        "max": 100.0,
+        "true_25th_place_cutoff": 98.0,
+        "less_extreme_than_cutoff": 0,
+        "labeled_population": 1588
+      },
+      "conscientiousness_low": {
+        "n": 25,
+        "min": 0.0,
+        "max": 0.0,
+        "true_25th_place_cutoff": 0.0,
+        "less_extreme_than_cutoff": 0,
+        "labeled_population": 1605
+      },
+      "conscientiousness_high": {
+        "n": 25,
+        "min": 97.0,
+        "max": 99.0,
+        "true_25th_place_cutoff": 97.0,
+        "less_extreme_than_cutoff": 0,
+        "labeled_population": 1605
+      },
+      "extraversion_low": {
+        "n": 25,
+        "min": 0.0,
+        "max": 0.0,
+        "true_25th_place_cutoff": 0.0,
+        "less_extreme_than_cutoff": 0,
+        "labeled_population": 1608
+      },
+      "extraversion_high": {
+        "n": 25,
+        "min": 97.0,
+        "max": 99.0,
+        "true_25th_place_cutoff": 97.0,
+        "less_extreme_than_cutoff": 0,
+        "labeled_population": 1608
+      },
+      "agreeableness_low": {
+        "n": 25,
+        "min": 0.0,
+        "max": 0.0,
+        "true_25th_place_cutoff": 0.0,
+        "less_extreme_than_cutoff": 0,
+        "labeled_population": 1606
+      },
+      "agreeableness_high": {
+        "n": 25,
+        "min": 97.0,
+        "max": 100.0,
+        "true_25th_place_cutoff": 98.0,
+        "less_extreme_than_cutoff": 3,
+        "labeled_population": 1606
+      },
+      "neuroticism_low": {
+        "n": 25,
+        "min": 0.0,
+        "max": 1.0,
+        "true_25th_place_cutoff": 0.0,
+        "less_extreme_than_cutoff": 3,
+        "labeled_population": 1603
+      },
+      "neuroticism_high": {
+        "n": 25,
+        "min": 98.0,
+        "max": 100.0,
+        "true_25th_place_cutoff": 99.0,
+        "less_extreme_than_cutoff": 2,
+        "labeled_population": 1603
+      }
+    },
+    "slots_less_extreme_than_true_25th_place": 14
+  },
+  "leakage_check": {
+    "prompts": 202,
+    "with_bucket_names": 0,
+    "with_label_words": 0,
+    "with_trait_name_plus_number_in_comments": 0,
+    "with_username_in_comments": 10,
+    "words_per_user": {
+      "min": 685,
+      "median": 1031,
+      "max": 1255,
+      "users_below_1000_words": 4
+    }
+  },
+  "n_predictions": 202,
+  "predicted_users_match_sample": true,
+  "metrics": {
+    "per_trait": {
+      "openness": {
+        "n_all": 198,
+        "pearson_all": 0.293842020358463,
+        "spearman_all": 0.2871098914629275,
+        "mae_all": 26.661616161616163,
+        "rmse_all": 32.08251671530584,
+        "n_extreme_group": 50,
+        "auc_high_vs_low": 0.728,
+        "auc_ci95": [
+          0.57930375,
+          0.8563395562770563
+        ],
+        "acc_at_50": 0.6,
+        "mean_pred_true_high_group": 70.6,
+        "mean_pred_true_low_group": 61.4,
+        "pred_mean_all": 65.73232323232324,
+        "pred_std_all": 9.42187791745788
+      },
+      "conscientiousness": {
+        "n_all": 201,
+        "pearson_all": 0.32071619854874905,
+        "spearman_all": 0.32021393750792937,
+        "mae_all": 33.059701492537314,
+        "rmse_all": 36.66718678961718,
+        "n_extreme_group": 50,
+        "auc_high_vs_low": 0.7136,
+        "auc_ci95": [
+          0.559241319771211,
+          0.8541691827697262
+        ],
+        "acc_at_50": 0.6,
+        "mean_pred_true_high_group": 58.56,
+        "mean_pred_true_low_group": 52.24,
+        "pred_mean_all": 52.92039800995025,
+        "pred_std_all": 10.536061355948648
+      },
+      "extraversion": {
+        "n_all": 202,
+        "pearson_all": 0.3853265104154878,
+        "spearman_all": 0.42530181432974695,
+        "mae_all": 32.67326732673267,
+        "rmse_all": 35.70880580306751,
+        "n_extreme_group": 50,
+        "auc_high_vs_low": 0.8968,
+        "auc_ci95": [
+          0.7916599025974028,
+          0.9783931137110016
+        ],
+        "acc_at_50": 0.76,
+        "mean_pred_true_high_group": 54.92,
+        "mean_pred_true_low_group": 38.24,
+        "pred_mean_all": 47.415841584158414,
+        "pred_std_all": 10.99033538234792
+      },
+      "agreeableness": {
+        "n_all": 201,
+        "pearson_all": 0.4048572885421059,
+        "spearman_all": 0.41587021334194507,
+        "mae_all": 30.35323383084577,
+        "rmse_all": 34.17841686071018,
+        "n_extreme_group": 50,
+        "auc_high_vs_low": 0.8616,
+        "auc_ci95": [
+          0.7377990584415585,
+          0.9589490968801313
+        ],
+        "acc_at_50": 0.8,
+        "mean_pred_true_high_group": 56.68,
+        "mean_pred_true_low_group": 38.32,
+        "pred_mean_all": 49.10945273631841,
+        "pred_std_all": 14.023007399143125
+      },
+      "neuroticism": {
+        "n_all": 201,
+        "pearson_all": 0.21337743758514063,
+        "spearman_all": 0.22700579925291708,
+        "mae_all": 32.656716417910445,
+        "rmse_all": 36.85253658483115,
+        "n_extreme_group": 50,
+        "auc_high_vs_low": 0.7384,
+        "auc_ci95": [
+          0.5870234829825347,
+          0.8637820512820512
+        ],
+        "acc_at_50": 0.64,
+        "mean_pred_true_high_group": 51.6,
+        "mean_pred_true_low_group": 43.0,
+        "pred_mean_all": 46.41293532338308,
+        "pred_std_all": 11.559219440362043
+      }
+    },
+    "macro_pearson": 0.3236238910899893,
+    "mean_mae_over_traits": 31.080907045928473,
+    "baseline_constant_50_mae": 34.130608175473576,
+    "avg_tokens_in": 2939.0346534653463,
+    "avg_tokens_out": 51.87623762376238,
+    "outputs_longer_than_bare_json": [
+      "loccocpoc",
+      "irlhomosapien",
+      "milkofregret"
+    ]
+  }
+}

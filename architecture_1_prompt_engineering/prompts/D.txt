@@ -1,0 +1,1 @@
+Estimate the author's continuous self-report on each dimension. Use 0 for extremely low, 50 for typical and 100 for extremely high. Use the full scale when warranted. Return one object with exactly keys O,C,E,A,N and finite numeric values in [0,100].

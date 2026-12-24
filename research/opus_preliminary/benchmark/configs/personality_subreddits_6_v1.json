@@ -1,0 +1,7 @@
+{
+  "name": "personality_subreddits_6_v1",
+  "expected_count": 6,
+  "matching": "case-insensitive exact match of the subreddit name",
+  "purpose": "Only the six communities named in docs/week1_benchmark_definition.md, section 4. Alternative to the list of 41.",
+  "subreddits": ["mbti", "INTP", "ENTP", "INFJ", "INTJ", "INFP"]
+}
