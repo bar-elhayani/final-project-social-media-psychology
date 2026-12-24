@@ -1,0 +1,1 @@
+The previous attempt failed the stated format or validation checks. Regenerate from the original data once. Check all IDs, exact strings, ranges and required fields. Output compact JSON only.

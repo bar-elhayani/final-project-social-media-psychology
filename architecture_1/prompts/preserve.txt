@@ -1,0 +1,1 @@
+Also copy the supplied "contradictions" and "not_observable" fields unchanged. Both sides of each conflict must remain distinct. Unobserved domains have insufficient evidence.
