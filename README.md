@@ -16,11 +16,13 @@ We investigate how five continuous Big Five personality traits (O, C, E, A, N) c
 
 | Architecture | Macro Pearson | Macro Spearman | MAE | RMSE |
 | --- | ---: | ---: | ---: | ---: |
-| A1 — Prompting | in progress | in progress | in progress | in progress |
+| A1 — Prompting, C1 (preliminary, n=86) | 0.165 | — | 27.52 | — |
+| A1 — Prompting, C2 (preliminary, n=46) | 0.196 | — | 28.44 | — |
 | A2 — Fine-tuning (F1) | 0.158 | 0.161 | 25.84 | 30.21 |
 | A3 — Linear probing | 0.208 | 0.209 | 26.09 | 30.20 |
 | Train-mean baseline | — | — | 26.36 | 30.10 |
 
+A1 numbers are partial, were run before validation selection and lock, and are not directly comparable with A2 and A3.
 Associations are modest. A2 and A3 have not been compared with a paired test, so no winner is declared.
 
 [Marathon presentation](docs/presentation/TraitScope_marathon.pptx)

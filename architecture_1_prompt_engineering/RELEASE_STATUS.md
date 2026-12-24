@@ -2,6 +2,15 @@
 
 **In progress. No final prediction results yet.**
 
+Preliminary partial Test results (24 December 2026, before selection and lock):
+
+| Condition | n | Macro Pearson [95% CI] | MAE | Coverage |
+| --- | ---: | --- | ---: | ---: |
+| C1 direct | 86 / 171 | 0.165 [0.062, 0.253] | 27.52 | 100% |
+| C2 questionnaire | 46 / 171 | 0.196 [0.051, 0.334] | 28.44 | 100% |
+
+The train-mean baseline MAE on all 171 users is 26.36.
+
 - Implementation and adaptation to the shared benchmark are complete.
 - Train smoke job `25856178` failed the coverage and quote gates. Cause: stage P output was truncated at 600 tokens
   in C3/C4; stage E quotes were often longer than fifteen words.
