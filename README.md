@@ -4,6 +4,12 @@ Final-year Data Engineering project · Ben-Gurion University of the Negev
 
 We investigate how five continuous Big Five personality traits (O, C, E, A, N) can be inferred from social-media text, with an emphasis on reproducible comparison across methods and careful interpretation of psychological predictions.
 
+## Goal
+
+Reach personality-estimation quality similar to a strong large model (Claude Opus) with a cheaper model. The goal is
+not to beat Opus. A1–A3 are candidates: one will be chosen on validation and compared with Opus and with our
+supervisor's existing architecture. That comparison has not been run yet.
+
 ## Architectures
 
 | Architecture | Owner | Approach | Entry point / results |
