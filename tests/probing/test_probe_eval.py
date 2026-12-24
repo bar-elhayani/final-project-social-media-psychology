@@ -41,6 +41,35 @@ def test_controls():
     c=precision_cosine(x,x)
     np.testing.assert_allclose(c["per_layer_mean"],np.ones(6),atol=1e-5)
 
+@pytest.mark.parametrize("n,d",[(29,71),(51,7)])
+def test_cached_ridge_matches_sklearn_with_missing_rows_and_constant_labels(n,d):
+    rng=np.random.default_rng(123)
+    x=rng.normal(size=(n,d)); v=rng.normal(size=(13,d))
+    x[:,0]=1; v[:,0]=7; x[1,1]=np.nan; v[2,1]=np.nan
+    y=rng.uniform(0,100,size=(n,5)); y[:,4]=42
+    alphas=np.logspace(0,6,13)
+    cache=PreparedRidge(x,v)
+    for seed in (42,43,44):
+        ys=shuffled(y,seed)
+        for alpha,actual in zip(alphas,cache.predictions(ys,alphas)):
+            expected=fit_predict(x,ys,v,alpha)
+            np.testing.assert_allclose(actual,expected,rtol=1e-8,atol=1e-8,equal_nan=True)
+
+def test_cached_shuffle_selection_matches_original_grid():
+    rng=np.random.default_rng(71)
+    x=rng.normal(size=(35,6,53)); v=rng.normal(size=(12,6,53))
+    y=rng.uniform(0,100,size=(35,5)); z=rng.uniform(0,100,size=(12,5))
+    alphas=np.logspace(0,6,13); cached=prepare_ridge_grid(x,v)
+    for seed in (42,43):
+        ys=shuffled(y,seed)
+        ref,p,_=select(x,ys,v,z,alphas)
+        fast,q,_=select(x,ys,v,z,alphas,prepared=cached)
+        for name in p:
+            np.testing.assert_allclose(p[name],q[name],rtol=1e-7,atol=1e-7)
+            for trait in TRAITS:
+                assert ref["choices"][name][trait]["layer"]==fast["choices"][name][trait]["layer"]
+                assert ref["choices"][name][trait]["alpha"]==fast["choices"][name][trait]["alpha"]
+
 def test_known_metrics():
     y=np.tile(np.arange(4)[:,None],(1,5)).astype(float)
     p=y+2

@@ -4,26 +4,24 @@ from src.probing.__main__ import main as cli
 import src.probing.slurm as scheduler
 
 def test_slurm_dry_run_and_gate():
-    commands=plan({"TS_SHARDS":"3"})
-    assert commands[0][-1]=="cluster/probing/smoke.sbatch"
-    assert "--array=0-2" in commands[1]
-    assert "--dependency=afterok:SMOKE_JOB" in commands[1]
-    assert "--dependency=afterok:TRAIN_JOB" in commands[2]
-    assert "--dependency=afterok:VAL_JOB" in commands[3]
+    commands=plan({})
+    assert len(commands)==1 and commands[0][-1]=="cluster/probing/fast_run.sbatch"
+    assert "--time=08:00:00" in commands[0]
     assert main([],env={})==0
     assert main(["--submit"],env={})==2
 
-def test_bar_defaults_and_parallel_limit():
-    commands=plan({"TS_PARTITION":"main","TS_GPU_TYPE":"fixture_gpu","TS_SHARDS":"4","TS_MAX_PARALLEL":"1"})
+def test_bar_defaults_and_completion_headroom():
+    commands=plan({"TS_PARTITION":"main","TS_GPU_TYPE":"fixture_gpu","TS_SHARDS":"1","TS_MAX_PARALLEL":"1"})
     assert "--gpus=fixture_gpu:1" in commands[0]
     assert "--partition=main" in commands[0]
     assert all(not any(s.startswith("--account=") for s in c) for c in commands)
-    assert "--array=0-3%1" in commands[1]
-    assert "--time=01:00:00" in commands[0] and "--time=08:00:00" in commands[3]
+    assert "--time=08:00:00" in commands[0]
+    assert "--time=10:00:00" in plan({"TS_JOB_TIME":"10:00:00"})[0]
+    assert main([],env={"TS_SHARDS":"4"})==2
     assert "--account=fixture" in plan({"TS_ACCOUNT":"fixture","TS_GRES":"gpu:1"})[0]
     assert main([],env={"TS_GPU_TYPE":"x","TS_GRES":"gpu:1"})==2
 
-def test_slurm_submit_is_mocked_and_checks_all_dependencies(tmp_path,monkeypatch):
+def test_slurm_submit_is_mocked_and_checks_single_job(tmp_path,monkeypatch):
     # No real sbatch: record commands and return fabricated job IDs.
     submitted=[]; preflight=[]
     def fake_run(cmd,**kwargs): preflight.append(cmd)
@@ -37,10 +35,9 @@ def test_slurm_submit_is_mocked_and_checks_all_dependencies(tmp_path,monkeypatch
     env["TS_AUTHORIZATION"]="RUN REAL EXPERIMENTS"
     assert main(["--submit"],env=env)==0
     assert len(preflight)==1 and "submission-check" in preflight[0] and "fixture_probe" in preflight[0]
-    assert len(submitted)==4
-    assert "--dependency=afterok:101" in submitted[1]
-    assert "--dependency=afterok:102" in submitted[2]
-    assert "--dependency=afterok:103" in submitted[3]
+    assert len(submitted)==1
+    assert submitted[0][-1]=="cluster/probing/fast_run.sbatch"
+    assert "--time=08:00:00" in submitted[0]
     assert all("heldout" not in str(cmd) for cmd in submitted)
 
 def test_preflight_failure_never_submits(tmp_path,monkeypatch):

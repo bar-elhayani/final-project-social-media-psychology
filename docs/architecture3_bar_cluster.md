@@ -69,8 +69,10 @@ Use partition `main` (as A2), and set `TS_GPU_TYPE` to the exact GPU type
 reported by `sinfo` if reserving a particular GPU (RTX 4090 is the documented
 A2 hardware, not a guaranteed A3 allocation). Bar's scripts used the default
 Slurm account. Set `TS_ACCOUNT` only if the allocation requires one. Default:
-one GPU per job, one shard, four CPU threads, 32 GB system RAM. Increase shards
-and `TS_MAX_PARALLEL` only if approved GPU availability permits it.
+one GPU, one shard, four CPU threads, 32 GB system RAM. A single long-enough
+allocation runs all validation stages without repeated queue delays. Keep
+`TS_SHARDS=1` and `TS_MAX_PARALLEL=1` for this fast path. `TS_JOB_TIME` defaults
+to eight hours of scheduler headroom rather than a four-hour cutoff.
 
 ## Separate A3 Python environment and offline model artifacts
 
@@ -138,13 +140,19 @@ bash cluster/probing/submit.sh --submit
 ```
 
 The single scheduler implementation validates approved configuration and
-train/validation manifest integrity before submission. It schedules a ten-
-train-author real GPU smoke, then train extraction, validation extraction,
-and fit/controls via `afterok` dependencies. A failed smoke blocks the later
-jobs. Real model extraction uses all six layers in one forward pass per
-chunk. Features and shuffle iterations are restartable. A3 fit requests GPU
-because the random-weight control may need one; the shuffle computation is
-CPU-bound. Set `TS_PRECISION_DIAGNOSTIC=1` only when the diagnostic is approved.
+train/validation manifest integrity before submission. It submits one GPU job
+that runs a ten-train-author real smoke, train extraction, validation extraction,
+and fit/controls in sequence. A failed smoke blocks the remaining stages.
+Real model extraction uses all six layers in one forward pass per chunk;
+independent chunks from up to eight authors share each batch without sharing
+attention or aggregation. The real smoke checks grouped against individual
+predictions and reports actual `batched_mean_seconds`. Features and shuffle
+iterations are restartable. For the shuffle computation, train-only scaling
+and a dual Ridge matrix factorization are reused per layer, with numerical
+equivalence to the reference sklearn fits checked on synthetic data.
+A3 fit requests GPU because the random-weight control may need one; the
+shuffle computation is CPU-bound. Set `TS_PRECISION_DIAGNOSTIC=1` only when
+the optional diagnostic is approved and requested, otherwise it is reported pending.
 Random-weight, GTE comparisons and held-out evaluation retain their existing
 approval and provenance gates. Held-out is never submitted by this pipeline.
 
@@ -155,20 +163,23 @@ resume, selection lock and separately authorized held-out test.
 
 ## Planning estimate (not a measurement)
 
-For one RTX 4090-class GPU and four allocated CPU threads, assume 972 train /
-validation authors (about 1 million words). The earlier NF4 pilot planning
-reference in `architecture3_results.md` was about 14.5 seconds/author on a
-GTX 1080 Ti, i.e. 3.9 hours for primary extraction alone. A hypothetical
-2–5× speedup on the 4090 would imply about 0.8–2 hours plus initialization
-and I/O; this is an assumption, not a measured speedup. The random-weight
-control is another GPU pass of roughly similar order, not necessarily identical
-because it uses a different precision. The 100 shuffle iterations repeat 6 layers × 13 alphas:
-7,800 multi-output Ridge fits. At an assumed 0.25–2 seconds per fit this alone
-is about 0.5–4.3 hours, plus selection, metrics, bootstrap and plots. A
-reasonable planning window for the full compute pipeline is 3–9 hours,
-potentially longer if the CPU or GPU is slower. Initial environment/cache
-staging and Slurm queue time are additional; held-out waits for separate
-authorization. The actual `real_smoke.json` gives measured mean seconds per
-author and peak VRAM. Use that telemetry and the first shuffle iterations to
-replace the assumptions before committing to an ETA. No empirical A3 runtime
-or GPU performance is claimed in PREPARE.
+For one RTX 4090-class GPU and four allocated CPU threads, 972 train/validation
+authors are retained (about one million words); 171 held-out authors remain
+sealed. The earlier 1080 Ti NF4 pilot reference was about 14.5 seconds/author;
+the 4090's actual grouped forward speed has not been measured. Assuming an
+effective 2–5 seconds per author for each of the primary and random-weight
+passes, these two passes alone would take about 1.1–2.7 hours, plus model
+initialization, smoke, selection, reporting, I/O and separately authorized test.
+The 100 shuffle iterations still evaluate all 6 layers × 13 alphas, but reuse
+six train-only matrix factorizations instead of 7,800 independent Ridge solves;
+no reduction in permutation count or cohort. A local synthetic software timing
+check at 800 train × 2,560 features, 172 validation, 13 alphas and three
+permutations took 4.76 s using independent sklearn fits versus 0.20 s including
+the reusable factorization (~24x for that substep; max prediction delta
+3.7e-13). This is not a GPU, PANDORA, or full-pipeline measurement.
+Plan for approximately 2–4 hours
+of compute on suitable hardware, potentially longer. **Four hours is a target,
+not a stop condition.** Request sufficient scheduler wall time (default 8h)
+and allow the job to finish; resume permitted checkpoints after a scheduler
+failure. Setup/staging/queue time is additional. The actual grouped smoke
+telemetry replaces these assumptions. No empirical A3 runtime is claimed.

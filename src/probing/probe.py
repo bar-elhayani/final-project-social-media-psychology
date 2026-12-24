@@ -19,12 +19,55 @@ def fit_predict(x,y,v,alpha,clip=True):
     if valid.any(): p[valid]=model.predict(v[valid].astype(np.float64))*100
     return np.clip(p,0,100) if clip else p
 
-def select(train,y,val,z,alphas,layers=LAYERS,clip=True):
+class PreparedRidge:
+    """Reusable train-only dual Ridge factorization for the shuffle null.
+
+    StandardScaler and the centered Gram matrix depend only on the features,
+    not on the shuffled labels or alpha. Factoring each layer once preserves
+    the same multi-output Ridge objective/intercept while avoiding 7,800
+    redundant scaler/linear-system fits. Real primary fitting remains sklearn.
+    """
+    def __init__(self,x,v):
+        self.good=np.isfinite(x).all(axis=1)
+        self.valid=np.isfinite(v).all(axis=1)
+        require(self.good.sum()>=2,"Insufficient complete training features")
+        scaler=StandardScaler()
+        a=scaler.fit_transform(x[self.good].astype(np.float64))
+        center=a.mean(axis=0); a-=center
+        gram=a@a.T
+        self.eigenvalues,self.eigenvectors=np.linalg.eigh(gram)
+        if self.valid.any():
+            b=scaler.transform(v[self.valid].astype(np.float64))-center
+            self.cross=(b@a.T)@self.eigenvectors
+        else:
+            self.cross=np.empty((0,len(a)),dtype=np.float64)
+
+    def predictions(self,y,alphas,clip=True):
+        target=y[self.good].astype(np.float64)/100.0
+        offset=target.mean(axis=0)
+        projected=self.eigenvectors.T@(target-offset)
+        for alpha in alphas:
+            require(np.isfinite(alpha) and alpha>0,"Prepared Ridge requires positive alpha")
+            p=np.full((len(self.valid),y.shape[1]),np.nan)
+            if self.valid.any():
+                p[self.valid]=(self.cross@(projected/(self.eigenvalues+float(alpha))[:,None])+offset)*100
+                # Make truly constant target columns exactly constant; avoid
+                # floating noise causing a spurious Pearson for an undefined fit.
+                constant=np.ptp(target,axis=0)==0
+                p[np.ix_(self.valid,constant)]=target[0,constant]*100
+            yield np.clip(p,0,100) if clip else p
+
+def prepare_ridge_grid(train,val):
+    require(train.ndim==val.ndim==3 and train.shape[1:]==val.shape[1:],"Probe input shape mismatch")
+    return [PreparedRidge(train[:,k,:],val[:,k,:]) for k in range(train.shape[1])]
+
+def select(train,y,val,z,alphas,layers=LAYERS,clip=True,*,prepared=None):
     require(train.ndim==val.ndim==3 and train.shape[1:]==val.shape[1:] and len(layers)==train.shape[1] and y.shape==(len(train),5) and z.shape==(len(val),5),"Probe input shape mismatch")
+    require(prepared is None or len(prepared)==len(layers),"Prepared Ridge layer mismatch")
     mean=y.mean(axis=0); table=[]; best={}; predictions={}
     for k,layer in enumerate(layers):
-        for alpha in alphas:
-            raw=fit_predict(train[:,k,:],y,val[:,k,:],alpha,clip)
+        raw_grid=(fit_predict(train[:,k,:],y,val[:,k,:],alpha,clip) for alpha in alphas) if prepared is None else prepared[k].predictions(y,alphas,clip)
+        for alpha,raw in zip(alphas,raw_grid):
             pred,_=impute(raw,mean)
             for j,t in enumerate(TRAITS):
                 r=corr(z[:,j],pred[:,j])

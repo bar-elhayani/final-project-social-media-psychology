@@ -329,8 +329,8 @@ def main(argv=None):
         elif args.action=="run":
             model_run(args,ctx); fit(ctx,args)
             controls(ctx,args)
-            if ctx[0].approval.get("precision_diagnostic_approved") is True: precision(ctx,args)
-            else: print("A3-Q PENDING: precision resources not approved")
+            if os.environ.get("TS_PRECISION_DIAGNOSTIC")=="1": precision(ctx,args)
+            else: print("A3-Q PENDING: optional precision diagnostic not requested")
             lock_selection(ctx)
         return 0
     except (ContractError,FileNotFoundError,ImportError) as e:

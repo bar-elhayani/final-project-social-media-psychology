@@ -1,6 +1,6 @@
 """Selection-aware joint shuffle null and Gaussian proxy."""
 import numpy as np
-from .probe import select
+from .probe import select,prepare_ridge_grid
 from .evaluate import corr,macro,impute
 from .util import *
 
@@ -13,9 +13,10 @@ def selection_scores(p,z,mean):
 def shuffle_control(train,y,val,z,alphas,runs=100,seed=42,observed=None,progress=None,previous=None):
     require(runs>0,"Invalid number of shuffle runs")
     records=list(previous or [])
+    prepared=prepare_ridge_grid(train,val) if len(records)<runs else None
     for i in range(len(records),runs):
         # Only train labels shuffled; validation labels kept intact.
-        selection,out,_=select(train,shuffled(y,seed+i),val,z,alphas)
+        selection,out,_=select(train,shuffled(y,seed+i),val,z,alphas,prepared=prepared)
         item={"seed":seed+i,"selected":selection_scores(out,z,y.mean(axis=0)),"layers":selection["layer_macro"],"layer_traits":{l:{t:b["pearson"] for t,b in s.items()} for l,s in selection["by_layer"].items()}}
         records.append(item)
         if progress: progress(records)

@@ -107,7 +107,7 @@ bash cluster/probing/launch.sh run
 A single run checks ten real train authors (shape, token coverage, repeatability, runtime/VRAM),
 extracts all six hidden states in one frozen Qwen forward per chunk, caches train/validation only,
 fits Ridge, selects alphas/layers, reports validation metrics and intervals, runs joint shuffle and
-approved random control, optionally runs the approved precision diagnostic and emits a selection lock.
+approved random control, optionally runs the approved precision diagnostic when `TS_PRECISION_DIAGNOSTIC=1`, and emits a selection lock.
 It cannot access held-out data. If control approval or GTE input is absent, the respective stage is
 reported pending. Use the same resolved config and private store for resume. Separate commands:
 
@@ -134,16 +134,17 @@ For precision, NF4 vs alternate FP16/FP32 is train-only. If limited resources, d
 ```sh
 export TS_PARTITION=YOUR_APPROVED_PARTITION
 # TS_ACCOUNT is optional when the cluster provides a default account (as Bar's did).
-export TS_GRES=gpu:1 TS_SHARDS=1 TS_MAX_PARALLEL=1 TS_MEM=32G
+export TS_GRES=gpu:1 TS_SHARDS=1 TS_MAX_PARALLEL=1 TS_MEM=32G TS_JOB_TIME=08:00:00
 python -m src.probing.slurm                # dry plan
 # Only when real execution has been authorized:
 python -m src.probing.slurm --submit
 ```
 
 Actual partition, GPU type, time, memory, and shard count depend on measured smoke resources.
-Validate scripts with `bash -n` and package versions on cluster. The scheduler runs the
-authorized real smoke first, then train extraction, validation extraction, and fit/controls
-with `afterok` dependency checks. Store logs and outputs privately. Define either `TS_GPU_TYPE`
+Validate scripts with `bash -n` and package versions on cluster. The scheduler submits one
+fast job that runs the authorized real smoke first, then train extraction, validation extraction,
+and fit/controls in sequence. Its four-hour target is not an artificial timeout; request sufficient
+cluster-approved wall time and resume from checkpoints if necessary. Store logs and outputs privately. Define either `TS_GPU_TYPE`
 or `TS_GRES` (not both). All Qwen model/tokenizer revisions must be pre-cached; job loading is offline.
 The team's Architecture 2 runbook confirms RTX 4090 was used there, not guaranteed for A3.
 

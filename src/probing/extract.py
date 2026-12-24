@@ -12,6 +12,7 @@ def validate_config(cfg):
     for item in ("model_revision","tokenizer_revision"):
         require(isinstance(cfg.get(item),str) and re.fullmatch(r"[0-9a-f]{40}",cfg[item]),"Immutable team-approved model/tokenizer commit required")
     require(cfg["chunk_tokens"]==512 and cfg["batch_size"]>=1 and cfg["precision"] in ("nf4","fp16","fp32"),"Invalid primary extraction config")
+    require(isinstance(cfg.get("author_batch_size",1),int) and 1<=cfg.get("author_batch_size",1)<=32,"Invalid author batch size")
 
 class FrozenQwen:
     def __init__(self,cfg, *, random_weights=False):
@@ -79,23 +80,70 @@ class FrozenQwen:
         telemetry={"token_coverage":1.0,"tokens":len(ids),"chunks":len(seq),"runtime_s":time.perf_counter()-start,"batch_size":size,"oom_retries":retries,"peak_allocated_bytes":int(t.cuda.max_memory_allocated()) if t.cuda.is_available() else 0,"peak_reserved_bytes":int(t.cuda.max_memory_reserved()) if t.cuda.is_available() else 0}
         return result,telemetry
 
+    def extract_many(self,authors):
+        """Batch independent chunks from multiple authors, not their text.
+
+        Each author retains their exact original tokenizer sequence, chunk
+        boundaries, masks, weights and independent user-level aggregation.
+        One author never attends to another author. Fall back to smaller GPU
+        batches on OOM; the real smoke checks group vs individual outputs.
+        """
+        require(bool(authors),"Empty author batch")
+        t=self.torch; start=time.perf_counter()
+        if t.cuda.is_available(): t.cuda.reset_peak_memory_stats()
+        ids=[self.tokenize(c) for c in authors]
+        seqs=[chunks(x,self.cfg["chunk_tokens"]) for x in ids]
+        seq=[c for group in seqs for c in group]
+        owners=[i for i,group in enumerate(seqs) for _ in group]
+        vectors=[[] for _ in authors]; weights=[[] for _ in authors]
+        size=self.cfg["batch_size"]; pos=0; retries=0
+        while pos<len(seq):
+            try:
+                a,w=self.forward(seq[pos:pos+size])
+                require(len(a)==len(w)==min(size,len(seq)-pos),"Chunk batch length mismatch")
+                for j,(v,n) in enumerate(zip(a,w)):
+                    i=owners[pos+j]; vectors[i].append(v); weights[i].append(n)
+                pos+=len(a)
+            except t.cuda.OutOfMemoryError:
+                if size==1: raise
+                retries+=1; size=max(1,size//2); t.cuda.empty_cache()
+        elapsed=time.perf_counter()-start
+        peak=int(t.cuda.max_memory_allocated()) if t.cuda.is_available() else 0
+        reserved=int(t.cuda.max_memory_reserved()) if t.cuda.is_available() else 0
+        results=[]
+        for i in range(len(authors)):
+            require(sum(weights[i])==len(ids[i]),"Token coverage incomplete")
+            results.append((aggregate(vectors[i],weights[i]),{"token_coverage":1.0,"tokens":len(ids[i]),"chunks":len(seqs[i]),"runtime_s":elapsed*len(seqs[i])/len(seq),"batch_size":size,"oom_retries":retries,"peak_allocated_bytes":peak,"peak_reserved_bytes":reserved,"authors_in_batch":len(authors)}))
+        return results
+
 def extract_split(model,store,meta,texts,shard=0,shards=1):
     require(0<=shard<shards and len(meta)==len(texts),"Invalid shard")
     failures=0
-    for i in range(shard,len(meta),shards):
-        row=meta[i]
-        if store.get(row) is not None: continue
-        try:
-            a,t=model.extract(texts[i]); store.put(row,a,t)
-        except model.torch.cuda.OutOfMemoryError:
-            failures+=1
-        except ContractError:
-            failures+=1
+    group_size=model.cfg.get("author_batch_size",1)
+    pending=[i for i in range(shard,len(meta),shards) if store.get(meta[i]) is None]
+    for start in range(0,len(pending),group_size):
+        indices=pending[start:start+group_size]
+        if len(indices)>1:
+            try:
+                result=model.extract_many([texts[i] for i in indices])
+                require(len(result)==len(indices),"Author batch length mismatch")
+                for i,(a,t) in zip(indices,result): store.put(meta[i],a,t)
+                continue
+            except (model.torch.cuda.OutOfMemoryError,ContractError):
+                # Isolate a bad author or memory pressure without losing the
+                # other authors' progress. No automatic sample deletion.
+                model.torch.cuda.empty_cache()
+        for i in indices:
+            if store.get(meta[i]) is not None: continue
+            try:
+                a,t=model.extract(texts[i]); store.put(meta[i],a,t)
+            except (model.torch.cuda.OutOfMemoryError,ContractError):
+                failures+=1
     return failures
 
 def real_smoke(model,texts):
     require(len(texts)>=10,"Ten real training authors required")
-    telemetry=[]
+    telemetry=[]; reference=[]
     batch=chunks(model.tokenize(texts[0]),model.cfg["chunk_tokens"])
     if len(batch)>1:
         a,_=model.forward(batch[:2])
@@ -104,5 +152,15 @@ def real_smoke(model,texts):
     for text in texts[:10]:
         a,t=model.extract(text); b,_=model.extract(text)
         require(a.shape==(6,2560) and np.isfinite(a).all() and np.allclose(a,b,rtol=model.cfg["repeat_rtol"],atol=model.cfg["repeat_atol"]),"Real smoke repeatability/shape failed")
-        telemetry.append(t)
-    return {"authors":10,"mean_seconds":float(np.mean([t["runtime_s"] for t in telemetry])),"peak_allocated_bytes":max(t["peak_allocated_bytes"] for t in telemetry),"peak_reserved_bytes":max(t["peak_reserved_bytes"] for t in telemetry),"token_coverage":1.0}
+        telemetry.append(t); reference.append(a)
+    grouped=[]; group_size=model.cfg.get("author_batch_size",1)
+    if group_size>1:
+        for start in range(0,10,group_size):
+            grouped.extend(model.extract_many(texts[start:min(start+group_size,10)]))
+        require(len(grouped)==len(reference),"Cross-author smoke coverage mismatch")
+        for a,(b,t) in zip(reference,grouped):
+            require(np.allclose(a,b,rtol=model.cfg["repeat_rtol"],atol=model.cfg["repeat_atol"]),"Cross-author batch vs individual smoke failed")
+        telemetry.extend(t for _,t in grouped)
+    mean=float(np.mean([t["runtime_s"] for t in telemetry[:10]]))
+    batched_mean=float(sum(t["runtime_s"] for _,t in grouped)/10) if grouped else mean
+    return {"authors":10,"mean_seconds":mean,"batched_mean_seconds":batched_mean,"author_batch_size":group_size,"peak_allocated_bytes":max(t["peak_allocated_bytes"] for t in telemetry),"peak_reserved_bytes":max(t["peak_reserved_bytes"] for t in telemetry),"token_coverage":1.0}
