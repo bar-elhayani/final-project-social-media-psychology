@@ -78,7 +78,7 @@ def report():
         if len(done) < 10:
             print(f'{name}: only {len(done)} users done, skipped')
             continue
-        y = matrix(done, labels)
+        y = matrix(done, {u: labels[u] for u in done})
         if name == 'train_mean':
             x = np.broadcast_to(mu, y.shape).copy()
             valid = np.ones(y.shape, bool)
