@@ -22,13 +22,13 @@ supervisor's existing architecture. That comparison has not been run yet.
 
 | Architecture | Macro Pearson | Macro Spearman | MAE | RMSE |
 | --- | ---: | ---: | ---: | ---: |
-| A1 — Prompting, C1 (preliminary, n=161) | 0.135 | — | 27.32 | — |
-| A1 — Prompting, C2 (preliminary, n=100) | 0.163 | — | 28.19 | — |
+| A1 — Prompting, C1 (preliminary) | 0.124 | — | 27.42 | — |
+| A1 — Prompting, C2 (preliminary) | 0.108 | — | 28.38 | — |
 | A2 — Fine-tuning (F1) | 0.158 | 0.161 | 25.84 | 30.21 |
 | A3 — Linear probing | 0.208 | 0.209 | 26.09 | 30.20 |
 | Train-mean baseline | — | — | 26.36 | 30.10 |
 
-A1 numbers are partial, were run before validation selection and lock, and are not directly comparable with A2 and A3.
+A1 numbers cover all 171 test users but were run before validation selection and lock, so they are preliminary.
 Associations are modest. A2 and A3 have not been compared with a paired test, so no winner is declared.
 
 [Marathon presentation](docs/presentation/TraitScope_marathon.pptx)
